@@ -1,7 +1,7 @@
-mine2: 376 cards {'fix': 192, 'pun': 57, 'tq': 105, 'thr': 22}; judges Counter({('opp', 'safe'): 270, ('me', 'safe'): 233, ('me', 'blunder'): 175}); plays Counter({'cv': 118, 'eo': 55}); left 0; 11s
-  dropped chk: something special to find 249
+mine2: 383 cards {'fix': 196, 'tq': 108, 'pun': 57, 'thr': 22}; judges Counter({('opp', 'safe'): 275, ('me', 'safe'): 237, ('me', 'blunder'): 176}); plays Counter({'cv': 121, 'eo': 57}); left 0; 18s
+  dropped chk: something special to find 252
   dropped cv: search below 85 6
-  dropped fix: gap too small 235, many ok moves 108, best too low 70, same position as a richer card 68, duplicate position 2, everything wins 1, his move is ok now 1
-  dropped pun: best too low 56, same position as a richer card 38, gap too small 10, many ok moves 2, one legal move 1
-  dropped thr: fix rule fails or not searched 80, threat not unique 66
-  dropped tq: many ok moves 229, gap too small 102, best too low 97, no kind 20, same position as a richer card 5, no contrast 1, duplicate position 1
+  dropped fix: gap too small 239, many ok moves 112, best too low 70, same position as a richer card 69, duplicate position 2, everything wins 1, his move is ok now 1
+  dropped pun: best too low 56, same position as a richer card 38, gap too small 11, many ok moves 2, one legal move 1
+  dropped thr: fix rule fails or not searched 81, threat not unique 67
+  dropped tq: many ok moves 235, gap too small 107, best too low 98, no kind 20, same position as a richer card 5, no contrast 1, duplicate position 1
