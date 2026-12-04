@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Janczu Chess Trainer</title>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
-<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 109;</script>
+<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 110;</script>
 </head>
 <body>
 
@@ -980,6 +980,8 @@ select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var
 .o2-rulecard p { margin: 4px 0 0; }
 .o2-ideatag { display: inline-block; margin-left: 8px; font: 600 11px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 3px 6px; border-radius: 4px; vertical-align: middle; background: color-mix(in srgb, var(--muted, #888) 16%, transparent); color: var(--muted, #888); }
 .o2-line.o2-idea .t { font-style: italic; }
+.o2-num { display: inline-block; margin-right: 6px; font: 600 12px/1 var(--body); color: var(--muted, #888); font-variant-numeric: tabular-nums; }
+.o2-gate { align-self: center; }
 
 /* ===== Train 2 (t2core.js). Uses the app's tokens (--accent, --line, ...) and classes (.card .btn .viewer ...), same look as Openings 2. ===== */
 .t2 h2 { font-size: 30px; }
@@ -1829,6 +1831,48 @@ const O2 = (() => {
       c.cardById = new Map(c.cards.map(k => [k.id, k]));
       for (const l of c.lines) l.mine = l.idea ? [] : l.mine.filter(s => c.cardById.has(s.id));
     }
+    if (c.ver === 3) importanceOrder(c);
+  }
+  /* Learning order by importance (user 2026-12-04): how often you get into each line. For a branch that is the position where it leaves its
+     parent; for a trunk (or a line without a parent) the first position no other family shares. Frequency = Lichess 1200-1600 move shares
+     multiplied along the way, averaged with your own games when you have 10+ games with this colour. A parent always comes before its branches.
+     c.imp: line id -> frequency (0..1); c.learnOrder: the order; c.num: line id -> its number (1 = learn first). Progress is not touched. */
+  let myPos = null;
+  function myPositions() {
+    if (myPos) return myPos;
+    myPos = { white: new Map(), black: new Map(), n: { white: 0, black: 0 } };
+    for (const g of H.games || []) {
+      const side = g.color === 'black' ? 'black' : g.color === 'white' ? 'white' : null; if (!side) continue;
+      myPos.n[side]++;
+      const b = new Chess(), seen = new Set();
+      for (const p of (g.plies || []).slice(0, 30)) { if (!b.move(p.san, { sloppy: true })) break; seen.add(posKey(b.fen())); }
+      for (const k of seen) myPos[side].set(k, (myPos[side].get(k) || 0) + 1);
+    }
+    return myPos;
+  }
+  const effParent = (c, l) => { let p = l.parent && c.lineById.get(l.parent); while (p?.idea) p = p.parent && c.lineById.get(p.parent); return p || null; };
+  function importanceOrder(c) {
+    const real = c.lines.filter(l => !l.idea), root = l => { let r = l, p; while ((p = effParent(c, r))) r = p; return r.id; };
+    const fam = new Map(real.map(l => [l.id, root(l)]));
+    const mp = myPositions(), mine = mp[c.side], nMine = mp.n[c.side] || 0;
+    c.imp = new Map();
+    for (const l of real) {
+      let i;
+      if (l.parent && l.split != null) i = l.split;
+      else {
+        const outside = new Set(); for (const o of real) if (fam.get(o.id) !== fam.get(l.id)) o.nodes.forEach(x => outside.add(x));
+        i = l.nodes.findIndex(x => !outside.has(x)); if (i < 0) i = l.nodes.length - 1;
+      }
+      const seq = c.seq[l.id]; i = Math.min(i, seq.length - 1);
+      let r = 1;
+      for (const s of seq.slice(0, i + 1)) if (!s.n.mine) { const sh = s.n.st?.share; r *= sh != null ? sh : 0.02; }
+      if (nMine >= 10 && seq[i]) r = (r + (mine?.get(posKey(seq[i].after)) || 0) / nMine) / 2;
+      c.imp.set(l.id, r);
+    }
+    const order = [], add = l => { if (order.includes(l.id)) return; const p = effParent(c, l); if (p) add(p); order.push(l.id); };
+    real.slice().sort((a, b) => c.imp.get(b.id) - c.imp.get(a.id)).forEach(add);
+    c.learnOrder = [...order, ...c.order.filter(id => !order.includes(id))];
+    c.num = new Map(order.map((id, i) => [id, i + 1]));
   }
 
   /* ---------------------------------------------------------------- SRS (BLUEPRINT section 4) */
@@ -1983,24 +2027,27 @@ const O2 = (() => {
     for (const id of c.order) { const t = H.progress.o2l[ckey(c, id)]?.t || 0; if (t > last) last = t; }
     return { total: c.cards.length, fresh, learning, mature, due, last, learnedLines, lines: real.length };
   }
-  /* Unlocking (v3 courses; BLUEPRINT/RESTRUCTURE section 6). A trunk is always open. A branch opens when every card of its parent line is in
-     box 2 or higher (the parent has had its first review). A branch that has a look-alike twin which is already learned opens only when that
-     twin is in box 3 or higher, so look-alikes are never learned in the same week (the parent is judged by the box-2 rule only). Box = card level.
-     Returns null (open, or already learned) or {kind, line, text}. A locked line can still be learned with "Learn anyway". */
+  /* One path per course (user 2026-12-04): lines are learned in importance order (c.learnOrder, number #1, #2, ...). The next line opens when
+       1. today's opening reviews are done,
+       2. every line you learned in this course has had its first review (so at most one new line per course per day), and
+       3. tomorrow still has room (fewer than DAY_CAP moves planned).
+     Any line can still be learned early with "Learn anyway". gate(c) -> null (open) or {kind, text}. */
   const minBox = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => srsGet(c, s.id)?.lv || 0)) : 0;
-  function lockInfo(c, l) {
-    if (c.ver !== 3 || l.trunk || l.idea || lineLearned(c, l)) return null;
-    let par = l.parent && c.lineById.get(l.parent);
-    while (par?.idea) par = par.parent && c.lineById.get(par.parent);   // an idea note is never learned: judge by its own parent
-    if (par && (!lineLearned(c, par) || minBox(c, par) < 2)) return { kind: 'parent', line: par, text: `Opens when ${par.title} has had its first review` };
-    for (const tid of l.twins || []) {
-      const t = tid !== l.parent && c.lineById.get(tid);
-      if (t && lineLearned(c, t) && minBox(c, t) < 3) return { kind: 'twin', line: t, text: `Opens when ${t.title} is solid — it looks a lot like it` };
-    }
+  const unreviewed = c => c.order.map(id => c.lineById.get(id)).find(l => !l.idea && lineLearned(c, l) && l.mine.some(s => { const st = srsGet(c, s.id); return st && !(st.n > 0); })) || null;
+  function gate(c) {
+    if (c.ver !== 3) return null;
+    const due = dueCards().length;
+    if (due) return { kind: 'reviews', text: `Do today's ${plural(due, 'review')} first` };
+    const u = unreviewed(c);
+    if (u) return { kind: 'first', line: u, text: `Opens after the first review of ${u.title} (${whenText(nextDueOf(c, u))})` };
+    if ((forecast(2)[1]?.n || 0) >= DAY_CAP) return { kind: 'full', text: `Tomorrow already has ${DAY_CAP} moves to review. Opens again tomorrow` };
     return null;
   }
-  /** "Next up": the first open, unlearned line of course.learn (old courses: of the chapter order) */
-  const nextLine = c => c.learnOrder.map(id => c.lineById.get(id)).find(l => !l.idea && !lineLearned(c, l) && !lockInfo(c, l)) || null;
+  const nextDueOf = (c, l) => Math.min(...l.mine.map(s => srsGet(c, s.id)?.due ?? Infinity));
+  /** kept for callers: the lock of a line = the gate, but only for the next line of the path */
+  const lockInfo = (c, l) => (l === nextLine(c) ? gate(c) : null);
+  /** "Next up": the first unlearned line of the importance order */
+  const nextLine = c => c.learnOrder.map(id => c.lineById.get(id)).find(l => l && !l.idea && !lineLearned(c, l)) || null;
   function dueCards(cs = COURSES) {
     spreadLapses();
     const out = [];
@@ -2180,11 +2227,12 @@ const O2 = (() => {
         <p>${Object.entries(sum.byCourse).map(([id, n]) => `${esc(COURSES.find(c => c.id === id)?.title)}: ${n}`).join(' · ')}${sum.n > CAP ? ` · first ${CAP} now, then "keep going"` : ''}</p></div>
         <button class="btn primary" data-act="daily">Start review</button></div>`;
     } else {
-      const c = COURSES.find(nextLine), l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
+      const c = COURSES.find(x => nextLine(x) && !gate(x)), l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
+      const g = !c && COURSES.find(nextLine) ? gate(COURSES.find(nextLine)) : null;
       banner = `<div class="card o2-banner"><div><span class="eyebrow">${anyLearned ? 'Nothing to review today' : 'Start here'}</span>
-        <h3>${l ? `${anyLearned ? 'Learn a new line' : `Start with ${esc(c.title)}`}: ${esc(l.title)}` : 'All lines learned'}</h3>
-        <p>${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board, then it comes back for short reviews.'}</p></div>
-        ${l ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">${anyLearned ? 'Learn a new line' : 'Start'}</button>` : ''}</div>`;
+        <h3>${l ? `${anyLearned ? `Learn a new line in ${esc(c.title)}` : `Start with ${esc(c.title)}`}: ${esc(l.title)}` : g ? 'New lines open tomorrow' : 'All lines learned'}</h3>
+        <p>${l ? 'Lines come in order: the ones you meet most often first. ' : g ? 'You learned a new line in every course: let them settle with tomorrow\'s review first. ' : ''}${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board, then it comes back for short reviews.'}</p></div>
+        ${l ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">${anyLearned ? 'Learn it' : 'Start'}</button>` : ''}</div>`;
     }
     const st = streak();
     box.innerHTML = `${DRAFT ? '<div class="o2-ribbon">Draft course data: lines are still being checked</div>' : ''}
@@ -2197,7 +2245,7 @@ const O2 = (() => {
           <div class="o2-crow"><div><span class="side-chip ${c.side}">${c.side === 'white' ? 'White' : 'Black'}</span>${c.draft ? ' <span class="o2-kind draft">Draft</span>' : ''}<h3>${esc(c.title)}</h3><span class="small muted">${esc(c.sub || '')}</span></div>${ring(i.total ? i.mature / i.total : 0, `${i.mature} of ${i.total} moves mature`)}</div>
           ${stateBar(i)}
           <div class="o2-meta"><span><b>${i.due}</b> due</span><span><b>${i.learnedLines}</b>/${i.lines} lines</span><span>${i.last ? `Studied ${agoText(i.last)}` : 'Not started'}</span></div>
-          <div class="small">${nl ? `Next: <b>${esc(nl.title)}</b>` : 'All lines learned'}</div></button>`;
+          <div class="small">${nl ? `Next: <b>#${c.num?.get(nl.id) || ''} ${esc(nl.title)}</b>${gate(c) ? `<br><span class="muted">🔒 ${esc(gate(c).text)}</span>` : ' · <span class="o2-nextup">open now</span>'}` : 'All lines learned'}</div></button>`;
       }).join('')}</div>
       <div id="o2-home-extra"></div>`;
     const extra = $('#o2-home-extra');
@@ -2225,7 +2273,8 @@ const O2 = (() => {
       </div>
       <div class="o2-cact">
         ${i.due ? `<button class="btn primary" data-act="review" data-c="${esc(c.id)}">Review ${plural(i.due, 'move')}</button>` : ''}
-        ${nl ? `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn next: ${esc(nl.title)}</button>` : ''}
+        ${nl ? (gate(c) ? `<span class="small muted o2-gate">Next: <b>#${c.num?.get(nl.id) || ''} ${esc(nl.title)}</b> · 🔒 ${esc(gate(c).text)}</span>`
+          : `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn next: #${c.num?.get(nl.id) || ''} ${esc(nl.title)}</button>`) : ''}
         <button class="btn" data-act="tree" data-c="${esc(c.id)}">Move tree</button>
       </div>
       <div class="oc-tabs" role="tablist" aria-label="Parts of this course">${tabs.map(([id, lab]) => `<button role="tab" aria-selected="${id === tab}" data-tab="${id}">${esc(lab)}</button>`).join('')}</div>
@@ -2273,7 +2322,10 @@ const O2 = (() => {
   function tabLearn(c) {
     const desk = matchMedia('(min-width: 900px)').matches;
     const nl = nextLine(c);
-    return c.chapters.map(ch => {
+    // chapters with the most important lines first; a finished chapter goes to the bottom
+    const best = ch => Math.min(...ch.lines.map(id => { const l = c.lineById.get(id); return l && !l.idea && !lineLearned(c, l) ? (c.num?.get(id) ?? 999) : 999; }));
+    const chs = c.ver === 3 ? c.chapters.slice().sort((a, b) => best(a) - best(b)) : c.chapters;
+    return chs.map(ch => {
       const tree = chapterTree(c, ch), ls = tree.map(x => x.l);
       const lr = ls.filter(l => !l.idea), done = lr.filter(l => lineLearned(c, l)).length;
       const open = H.store.get(`o2ch.${c.id}.${ch.id}`, true);
@@ -2288,14 +2340,14 @@ const O2 = (() => {
               ${lv ? `<div class="small muted o2-leaves">${esc(lv)}</div>` : ''}
               <div class="o2-lmeta"><span class="small muted">No daily reviews · read it once with Study</span>${r ? `<span class="small muted">${r}</span>` : ''}</div></div>
             <div class="o2-lbtn"><button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Study</button></div></div>`; }
-          const i = lineInfo(c, l), r = reachText(l.reach), lock = lockInfo(c, l), lv = leavesText(c, l);
+          const i = lineInfo(c, l), r = reachText(c.imp?.get(l.id) ?? l.reach), lock = lockInfo(c, l), lv = leavesText(c, l), num = c.num?.get(l.id);
           return `<div class="o2-line lv${i.badge}${nl === l ? ' next' : ''}${lock ? ' locked' : ''}${depth ? ' o2-sub' : ''}" style="--d:${Math.min(depth, 3)}" data-line="${esc(l.id)}">
             ${desk ? `<div class="o2-mini" data-mini="${esc(l.endFen)}" data-orient="${c.side}"></div>` : ''}
-            <div class="o2-lmain"><div class="o2-lt"><span class="medal-dot" title="${LEVEL_NAME[i.badge]}">${i.badge ? (i.badge >= 2 ? '★' : '·') : ''}</span><span class="t">${esc(l.title)}</span>${l.trunk ? '<span class="o2-trunk">Main line</span>' : ''}${nl === l ? '<span class="o2-nextup">Next up</span>' : ''}</div>
+            <div class="o2-lmain"><div class="o2-lt"><span class="medal-dot" title="${LEVEL_NAME[i.badge]}">${i.badge ? (i.badge >= 2 ? '★' : '·') : ''}</span>${num && !i.learned ? `<span class="o2-num" title="Learning order">#${num}</span>` : ''}<span class="t">${esc(l.title)}</span>${l.trunk ? '<span class="o2-trunk">Main line</span>' : ''}${nl === l ? '<span class="o2-nextup">Next up</span>' : ''}</div>
               ${lv ? `<div class="small muted o2-leaves">${esc(lv)}</div>` : ''}
               ${lock ? `<div class="small o2-lock">🔒 ${esc(lock.text)}</div>` : ''}
               <div class="o2-lmeta"><span class="o2-kind ${l.kind}">${KIND[l.kind] || esc(l.kind)}</span><span class="status ${i.state}">${STATE[i.state]}${i.state === 'due' ? ` · ${i.due}` : ''}</span>${i.learned && i.next != null ? `<span class="o2-next${i.due ? ' due' : ''}">${nextText(i.next)}</span><span class="o2-dots" title="Box ${i.minLv} of ${MAXLV}" aria-label="Lowest box ${i.minLv} of ${MAXLV}">${Array.from({ length: MAXLV }, (_, j) => `<i${j < i.minLv ? ' class="on"' : ''}></i>`).join('')}</span>` : ''}<span class="small muted">${plural(i.cards, 'move')}</span>${r ? `<span class="small muted">${r}</span>` : ''}</div></div>
-            <div class="o2-lbtn">${!i.learned ? (lock ? `<button class="btn" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn anyway</button>` : `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn</button>`)
+            <div class="o2-lbtn">${!i.learned ? (nl === l && !lock ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn</button>` : `<button class="btn" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn anyway</button>`)
               : i.due ? `<button class="btn primary" data-act="review-line" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Review</button>`
               : `<button class="btn" data-act="practise-line" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Practise</button>`}
               <button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Study</button></div></div>`;
@@ -2782,12 +2834,12 @@ const O2 = (() => {
       changed();
       head(label, l.title, 1, 1);
       play('done'); try { H.confetti?.(); } catch {}
-      const nl = nextLine(c), dueN = dueCards([c]).length;
+      const nl0 = nextLine(c), gt = nl0 && gate(c), nl = gt ? null : nl0, dueN = dueCards([c]).length;
       actions('none');
       fb(`<span class="eyebrow">Line learned</span><h3>${esc(l.title)}</h3><p>${relearn ? 'Refresher done.' : `${plural(fresh.size, 'new move')} added. ${fresh.size === 1 ? 'It comes' : 'They come'} back tomorrow for a quick review.`}</p>
         <div class="controls">${nl ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn the next line</button>` : ''}
         ${dueN ? `<button class="btn${nl ? '' : ' primary'}" data-act="review" data-c="${esc(c.id)}">Review now (${dueN})</button>` : ''}
-        <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl ? `<p class="small muted">Next: ${esc(nl.title)}</p>` : ''}`, 'right');
+        <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl0 ? `<p class="small muted">Next: #${c.num?.get(nl0.id) || ''} ${esc(nl0.title)}${gt ? ` · ${esc(gt.text)}` : ''}</p>` : ''}`, 'right');
     });
   }
   async function quiz(qz) {
