@@ -95,7 +95,7 @@ ok('old progress: get + isDue', O2.srs.get(c0, ids[4]).lv === 3 && !O2.srs.isDue
 const old = O2.srs.dueCards().length;
 ok('old progress: dueCards sees the overdue one', old === 1, old);
 r = O2.srs.answer(c0, ids[4], 'ok');
-ok('old progress: answer keeps format {lv,due,n,w,s}', Object.keys(get(c0, ids[4])).sort().join() === 'due,lv,n,s,t,w' && get(c0, ids[4]).n === 5);
+ok('old progress: answer keeps format {lv,due,n,w,s} + run fields r,b', Object.keys(get(c0, ids[4])).sort().join() === 'b,due,lv,n,r,s,t,w' && get(c0, ids[4]).n === 5);
 
 // ---- spreading
 reset();

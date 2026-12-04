@@ -210,7 +210,7 @@ const O2 = (() => {
   const effParent = (c, l) => { let p = l.parent && c.lineById.get(l.parent); while (p?.idea) p = p.parent && c.lineById.get(p.parent); return p || null; };
   function importanceOrder(c) {
     const real = c.lines.filter(l => !l.idea), root = l => { let r = l, p; while ((p = effParent(c, r))) r = p; return r.id; };
-    const fam = new Map(real.map(l => [l.id, root(l)]));
+    const fam = new Map(real.map(l => [l.id, root(l)])); c.fam = fam;
     const mp = myPositions(), mine = mp[c.side], nMine = mp.n[c.side] || 0;
     c.imp = new Map();
     for (const l of real) {
@@ -333,6 +333,8 @@ const O2 = (() => {
   function srsAnswer(c, id, result) {
     const t = now(), s = srsGet(c, id) || { lv: 0, n: 0, w: 0, s: 0 };
     let { lv = 0, n = 0, w = 0, s: st = 0, due } = s;
+    // r = clean answers in a row (first try, no hint), b = the best run ever (for unlocking the next line of a tree; never goes down)
+    const r = result === 'ok' ? (s.r ?? 0) + 1 : 0, b = Math.max(s.b || 0, r);
     const prevLv = lv;
     if (result === 'pwrong') { put('o2c', ckey(c, id), { ...s, due: t }); dayAdd({ wrong: 1, ms: spent() }); return { lv, prevLv, due: t, result, practice: true }; }
     if (s.due != null) { loadMap(); loadAdd(s.due, -1); }
@@ -341,7 +343,7 @@ const O2 = (() => {
     else if (result === 'hint') { lv = Math.max(1, lv); st++; due = t + pickDays(t, lv) * DAY; }
     else { lv = Math.max(1, lv - 2); w++; st = 0; due = t + lapseDay(t) * DAY; }   // softer mistakes: two boxes down, back tomorrow (or the next day with room)
     loadAdd(due, 1);
-    put('o2c', ckey(c, id), { lv, due, n, w, s: st });
+    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b });
     dayAdd({ rev: 1, wrong: result === 'wrong' ? 1 : 0, ms: spent() });
     return { lv, prevLv, due, result };
   }
@@ -401,10 +403,27 @@ const O2 = (() => {
     return null;
   }
   const nextDueOf = (c, l) => Math.min(...l.mine.map(s => srsGet(c, s.id)?.due ?? Infinity));
-  /** kept for callers: the lock of a line = the gate, but only for the next line of the path */
-  const lockInfo = (c, l) => (l === nextLine(c) ? gate(c) : null);
-  /** "Next up": the first unlearned line of the importance order */
-  const nextLine = c => c.learnOrder.map(id => c.lineById.get(id)).find(l => l && !l.idea && !lineLearned(c, l)) || null;
+  /* Inside one tree (family) the lines come one after another (user 2026-12-04): a line opens only when the line before it in the same tree
+     has been answered right 3 times in a row (every move of it, first try, no hint). Once reached it stays open, even after a later miss
+     (b = best run ever). Old answers from before this rule count with their current run (s). */
+  const SOLID = 3;
+  const runOf = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => { const st = srsGet(c, s.id); return st ? Math.max(st.b || 0, st.r ?? st.s ?? 0) : 0; })) : SOLID;
+  function treePrev(c, l) {
+    if (c.ver !== 3 || !c.fam) return null;
+    const f = c.fam.get(l.id), list = c.learnOrder.filter(id => c.fam.get(id) === f), i = list.indexOf(l.id);
+    return i > 0 ? c.lineById.get(list[i - 1]) : null;
+  }
+  function treeLock(c, l) {
+    if (c.ver !== 3 || l.idea || lineLearned(c, l)) return null;
+    const p = treePrev(c, l); if (!p) return null;
+    if (!lineLearned(c, p)) return { kind: 'tree', line: p, text: `Opens after ${p.title} (learn that one first)` };
+    const k = runOf(c, p);
+    return k >= SOLID ? null : { kind: 'tree', line: p, text: `Opens when ${p.title} is right ${SOLID} times in a row (now ${Math.min(k, SOLID)}/${SOLID})` };
+  }
+  /** the lock of a line: its tree first, then (for the next line of the path only) the daily gate */
+  const lockInfo = (c, l) => treeLock(c, l) || (l === nextLine(c) ? gate(c) : null);
+  /** "Next up": the first unlearned line of the importance order whose tree lets it in */
+  const nextLine = c => c.learnOrder.map(id => c.lineById.get(id)).find(l => l && !l.idea && !lineLearned(c, l) && !treeLock(c, l)) || null;
   function dueCards(cs = COURSES) {
     spreadLapses();
     const out = [];
