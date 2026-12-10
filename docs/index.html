@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Janczu Chess Trainer</title>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
-<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 120;</script>
+<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 123;</script>
 </head>
 <body>
 
@@ -1632,32 +1632,71 @@ details.s2-more { margin-top: 12px; }
 <script src="vendor/supabase.js"></script>
 <script type="module">
 import { Chessground as CG0 } from './vendor/chessground.min.js';
-// every board in the app goes through this: quick slides (130 ms) and the moved piece "settles" with a tiny bounce
-const MOVE_MS = 130;
-let lastWrongAt = 0;
-const fastAnim = c => c && c.animation && c.animation.enabled !== false ? { ...c, animation: { ...c.animation, duration: MOVE_MS } } : c;
-function settle(api, key) {
-  if (!key || api.state.viewOnly || Date.now() - lastWrongAt < 700 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;   // no bounce when a wrong move is taken back
-  setTimeout(() => {
-    for (let p = api.state.dom.elements.board?.firstChild; p; p = p.nextSibling)
-      if (p.tagName === 'PIECE' && p.cgKey === key) { p.animate?.([{ scale: '1.1' }, { scale: '1' }], { duration: 140, easing: 'ease-out' }); break; }
-  }, MOVE_MS + 10);
-}
+// Every board in the app goes through this wrapper. Pieces slide with the browser's own animation engine
+// (Web Animations on `transform`), which runs on the compositor: the slide stays smooth even while the app is
+// busy redrawing its panels right after a move. chessground's own frame-by-frame JS animation is switched off,
+// because on a phone it skipped frames and the piece jerked.
+const MOVE_MS = 190;
+const SLIDE_EASE = 'cubic-bezier(.3, .75, .35, 1)';   // quick start, soft landing
+const noMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function Chessground(el, cfg = {}) {
-  const api = CG0(el, cfg.animation?.enabled === false ? cfg : { ...cfg, animation: { ...(cfg.animation || {}), duration: MOVE_MS } });
+  let want = cfg.animation?.enabled !== false;   // does the screen want moves animated right now
+  const off = c => c && c.animation ? { ...c, animation: { ...c.animation, enabled: false } } : c;
+  const api = CG0(el, { ...cfg, animation: { ...(cfg.animation || {}), enabled: false } });
   const set = api.set.bind(api), move = api.move.bind(api);
+  const snap = () => new Map([...api.state.pieces].map(([k, p]) => [k, p.color + ' ' + p.role]));
+  // where a square sits, in squares from the board's top-left corner
+  const xy = k => { const f = k.charCodeAt(0) - 97, r = +k[1] - 1; return api.state.orientation === 'white' ? [f, 7 - r] : [7 - f, r]; };
+  function slide(before) {
+    if (!want || noMotion() || api.state.viewOnly || !el.offsetWidth) return;
+    api.state.dom.redrawNow();   // chessground draws on the next frame by default; draw now so the pieces exist
+    const after = snap(), came = [], gone = [];
+    for (const [k, p] of after) if (before.get(k) !== p) came.push(k);
+    for (const [k, p] of before) if (after.get(k) !== p) gone.push(k);
+    if (!came.length || came.length > 4) return;   // nothing moved, or a whole new position: just show it
+    const bd = api.state.dom.bounds(), sw = bd.width / 8, sh = bd.height / 8, used = new Set();   // squares are not always exactly square
+    const els = new Map();
+    for (let p = api.state.dom.elements.board.firstChild; p; p = p.nextSibling) if (p.tagName === 'PIECE' && !p.cgDragging) els.set(p.cgKey, p);
+    for (const to of came) {
+      // the piece that arrived came from the nearest square that lost the same piece (castling moves two pieces)
+      const [tx, ty] = xy(to);
+      const from = gone.filter(g => !used.has(g) && before.get(g) === after.get(to))
+        .sort((a, b) => Math.hypot(xy(a)[0] - tx, xy(a)[1] - ty) - Math.hypot(xy(b)[0] - tx, xy(b)[1] - ty))[0];
+      const pe = els.get(to);
+      if (!from || !pe) continue;
+      used.add(from);
+      const [fx, fy] = xy(from), end = pe.style.transform, [ex, ey] = (end.match(/-?[\d.]+/g) || [0, 0]).map(Number);
+      pe.getAnimations().forEach(a => a.cancel());
+      pe.classList.add('anim');   // above the other pieces while it moves
+      const a = pe.animate([{ transform: `translate(${ex + (fx - tx) * sw}px, ${ey + (fy - ty) * sh}px)` }, { transform: end }],
+        { duration: MOVE_MS, easing: SLIDE_EASE });
+      a.onfinish = a.oncancel = () => pe.classList.remove('anim');
+    }
+    // a captured piece fades out where it stood instead of vanishing at once
+    for (const g of gone) {
+      if (used.has(g) || !after.has(g)) continue;   // it moved away, or the square is simply empty now
+      const [gx, gy] = xy(g), ghost = document.createElement('piece');   // (not chessground's own drag 'ghost')
+      ghost.className = before.get(g);
+      ghost.style.cssText = `transform: translate(${gx * sw}px, ${gy * sh}px); z-index: 1; width: ${sw}px; height: ${sh}px;`;
+      api.state.dom.elements.container.append(ghost);
+      ghost.animate([{ opacity: 1 }, { opacity: 0 }], { duration: MOVE_MS, easing: 'ease-in' }).onfinish = () => ghost.remove();
+    }
+  }
   api.set = c => {
-    const before = api.state.lastMove?.join();
-    set(fastAnim(c));
-    const lm = api.state.lastMove;
-    if (c?.lastMove && lm && lm.join() !== before) settle(api, lm[1]);
+    if (c?.animation && 'enabled' in c.animation) want = c.animation.enabled !== false;
+    const before = snap(); set(off(c)); slide(before);
   };
-  api.move = (o, d) => { move(o, d); settle(api, d); };
+  api.move = (o, d) => { const before = snap(); move(o, d); slide(before); };
+  // a move made by tapping a piece and then a square: chessground moves it during the tap, we slide it right after
+  // (a piece dragged with a finger is already where it belongs, so it is left alone)
+  for (const ev of ['pointerdown', 'pointerup']) el.addEventListener(ev, () => {
+    const before = snap(), dragged = api.state.draggable.current?.started;   // read before chessground ends the drag
+    setTimeout(() => { if (!dragged && !api.state.draggable.current?.started) slide(before); });
+  }, { capture: true, passive: true });
   return api;
 }
 // right / wrong answer: the square the piece landed on flashes green or red on the board you are looking at
 function boardFlash(ok) {
-  if (!ok) lastWrongAt = Date.now();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   for (const b of document.querySelectorAll('.cg-wrap.manipulable cg-board')) {   // only boards you play on (not the small previews)
     if (!b.offsetWidth) continue;   // boards on hidden screens
