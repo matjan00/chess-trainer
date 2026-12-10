@@ -107,7 +107,7 @@ def main():
     games = json.loads((DATA / "analysis.json").read_text(encoding="utf-8"))
 
     DIST.mkdir(exist_ok=True)
-    css = "\n".join((ROOT / "vendor" / f).read_text(encoding="utf-8") for f in ("chessground.base.css", "chessground.brown.css", "chessground.cburnett.css"))
+    css = "\n".join((ROOT / "vendor" / f).read_text(encoding="utf-8") for f in ("chessground.base.css", "chessground.brown.css", "chessground.blue.css", "chessground.maestro.css"))
     html = (ROOT / "app.html").read_text(encoding="utf-8").replace("/*CG_CSS*/", css)
     html = inline_o2(html)
     html = inline_t2(html)

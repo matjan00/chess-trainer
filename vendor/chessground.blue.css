@@ -1,0 +1,10 @@
+/** Cool blue-grey board (overrides the brown squares; move dots and highlights stay from chessground.brown.css) */
+cg-board {
+  background-color: #e4e9ee;
+  background-image: url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA4IDgiIHNoYXBlLXJlbmRlcmluZz0iY3Jpc3BFZGdlcyI+PHJlY3Qgd2lkdGg9IjgiIGhlaWdodD0iOCIgZmlsbD0iI2U0ZTllZSIvPjxwYXRoIGZpbGw9IiM3Zjk3YWUiIGQ9Ik0xIDBoMXYxSDF6TTMgMGgxdjFIM3pNNSAwaDF2MUg1ek03IDBoMXYxSDd6TTAgMWgxdjFIMHpNMiAxaDF2MUgyek00IDFoMXYxSDR6TTYgMWgxdjFINnpNMSAyaDF2MUgxek0zIDJoMXYxSDN6TTUgMmgxdjFINXpNNyAyaDF2MUg3ek0wIDNoMXYxSDB6TTIgM2gxdjFIMnpNNCAzaDF2MUg0ek02IDNoMXYxSDZ6TTEgNGgxdjFIMXpNMyA0aDF2MUgzek01IDRoMXYxSDV6TTcgNGgxdjFIN3pNMCA1aDF2MUgwek0yIDVoMXYxSDJ6TTQgNWgxdjFINHpNNiA1aDF2MUg2ek0xIDZoMXYxSDF6TTMgNmgxdjFIM3pNNSA2aDF2MUg1ek03IDZoMXYxSDd6TTAgN2gxdjFIMHpNMiA3aDF2MUgyek00IDdoMXYxSDR6TTYgN2gxdjFINnoiLz48L3N2Zz4=');
+}
+cg-board square.last-move { background-color: rgba(80, 150, 230, 0.38); }
+cg-board square.selected { background-color: rgba(60, 130, 220, 0.45); }
+cg-board square.move-dest { background: radial-gradient(rgba(30, 70, 130, 0.45) 22%, rgba(0, 0, 0, 0) 0); }
+cg-board square.oc.move-dest { background: radial-gradient(transparent 0%, transparent 80%, rgba(30, 70, 130, 0.35) 80%); }
+cg-board square.move-dest:hover { background: rgba(60, 130, 220, 0.3); }
