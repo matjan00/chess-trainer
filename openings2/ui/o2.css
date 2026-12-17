@@ -270,3 +270,6 @@
 .o2-rep-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
 .o2-rep-dots i.on { background: var(--good); border-color: var(--good); }
 .o2-rep-dots i.cur { background: var(--o2-plan); border-color: var(--o2-plan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--o2-plan) 25%, transparent); }
+/* road rebuild: stacked headings in the feedback card; room under the plan card for the phone's sticky action bar */
+.o2-fb .eyebrow { display: block; }
+@media (max-width: 899px) { .o2-plancard { margin-bottom: 84px; } }

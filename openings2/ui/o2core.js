@@ -462,9 +462,9 @@ const O2 = (() => {
       const i = s.due <= e ? 0 : Math.ceil((s.due - e) / DAY);
       if (i >= days) continue;
       const o = out[i]; o.n++; if (isLapse(s)) o._l = (o._l || 0) + 1;
-      const key = c.id + '/' + k.line;
+      const ln = askLine(c, k.id) || k.line, key = c.id + '/' + ln;
       let it = o._m.get(key);
-      if (!it) { it = { course: c.title, courseId: c.id, line: c.lineById.get(k.line)?.title || '', lineId: k.line, n: 0 }; o._m.set(key, it); o.items.push(it); }
+      if (!it) { it = { course: c.title, courseId: c.id, line: c.lineById.get(ln)?.title || '', lineId: ln, n: 0 }; o._m.set(key, it); o.items.push(it); }
       it.n++;
     }
     for (const o of out) { o.mins = o.n ? minsFor(o.n, o._l) : 0; o.items.sort((a, b) => b.n - a.n); delete o._m; delete o._l; }
@@ -1313,16 +1313,19 @@ const O2 = (() => {
   }
 
   /* ---- review mode (also daily review, line practice and difficult-move drills) */
+  /** the line a move is asked in: the first LEARNED line on the road that holds it (else the compiler's line) */
+  function askLine(c, id) {
+    const card = c.cardById.get(id); if (!card) return null;
+    if (c.ver !== 3) return card.line;
+    const own = (c.linesOf.get(id) || []).filter(x => { const l = c.lineById.get(x); return l && !l.idea && lineLearned(c, l); });
+    return own.length ? own.sort((a, b) => roadIdx(c, a) - roadIdx(c, b))[0] : card.line;
+  }
   function buildGroups(items) {
     const m = new Map();
     for (const x of items) {
       const card = x.c.cardById.get(x.id); if (!card) continue;
       // a move is asked inside the first LEARNED line of the road that holds it (x.line forces a line, e.g. "Review" on one stop)
-      let lid = x.line || card.line;
-      if (!x.line && x.c.ver === 3) {
-        const own = (x.c.linesOf.get(x.id) || []).filter(id => { const l = x.c.lineById.get(id); return l && !l.idea && lineLearned(x.c, l); });
-        if (own.length) lid = own.sort((a, b) => roadIdx(x.c, a) - roadIdx(x.c, b))[0];
-      }
+      const lid = x.line || askLine(x.c, x.id);
       const k = x.c.id + '/' + lid;
       if (!m.has(k)) m.set(k, { c: x.c, line: x.c.lineById.get(lid), ids: new Set() });
       m.get(k).ids.add(x.id);
