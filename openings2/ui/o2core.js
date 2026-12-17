@@ -1094,6 +1094,67 @@ const O2 = (() => {
     cap(); P.shapes = []; draw();
     return played;
   }
+  /* ---- learn flow (road): plan card -> walk-through -> repeat the whole line 3 times with fading help -> finish */
+  const LEARN_REPS = 3, REP_NAMES = ['with hints', 'hint only if wrong', 'on your own'], REP_HINT_MS = 2000, REP3_RETRIES = 2;
+  /** three dots: reps before `rep` filled, `rep` itself highlighted (all filled when done) */
+  function repDots(rep, done = false) {
+    return `<span class="o2-rep-dots" role="img" aria-label="Repeat ${Math.min(rep, LEARN_REPS)} of ${LEARN_REPS}">${Array.from({ length: LEARN_REPS }, (_, i) => `<i class="${done || i + 1 < rep ? 'on' : i + 1 === rep ? 'cur' : ''}"></i>`).join('')}</span>`;
+  }
+  /** "It starts like <parent> and leaves it at <move>" for a branch, '' for a main line */
+  function planBranchText(c, l) {
+    const par = l.parent && c.lineById.get(l.parent), s = l.split != null ? c.seq[l.id]?.[l.split] : null;
+    return par && s ? `It starts like <b>${esc(par.title)}</b> and leaves it at <b>${esc(moveLabel(s.ply, s.san))}</b>.` : '';
+  }
+  /** the plan card shown before any move: idea, final position (on the main board and, on desktop, as a mini board), move count */
+  function learnPlanHtml(c, l, n, relearn) {
+    const br = planBranchText(c, l);
+    return `<div class="o2-plancard"><span class="eyebrow">The plan</span><h3>${esc(l.title)}</h3>
+      ${l.intro ? `<p>${rich(l.intro)}</p>` : ''}
+      ${br ? `<p class="o2-planbr">${br}</p>` : ''}
+      <p class="small muted">The board shows where the line ends.</p>
+      <p class="o2-plann"><b>${relearn ? `A refresher of ${plural(n, 'move')} you know` : `You will learn ${plural(n, 'new move')}`}</b></p>
+      <ol class="o2-plansteps small"><li>Walk through it with arrows and notes.</li><li>Play the whole line 3 times: with hints, hint only if wrong, on your own.</li>${relearn ? '' : '<li>First review: tomorrow.</li>'}</ol>
+      ${relearn ? '<p class="small muted">This is a refresher and does not change your reviews.</p>' : ''}</div>`;
+  }
+  /** ask() plus an optional timed hint: after `ms` without a move the blue arrow appears (ask() itself is unchanged) */
+  function askTimedHint(s, ms, opts) {
+    const p = ask(s, opts), e = P.expect;
+    const t = ms != null ? setTimeout(() => { if (P.expect === e && e && !e.shown) { e.autoHint = true; P.shapes = dedupe([...moveShapes(s), ...shapes(s.n.shapes)]); P.view = null; draw(); } }, ms) : 0;
+    return p.finally(() => clearTimeout(t));
+  }
+  /** one repeat of the whole line from move 1. Only the `fresh` moves are asked; the rest plays by itself, quickly.
+      Returns the number of missed moves (wrong move or Show; in repeat 3 the Hint button counts too). */
+  async function learnRep(c, seq, fresh, rep, chk, prog) {
+    resetBoard(); P.shapes = []; draw();
+    const last = Math.max(...seq.map((s, i) => fresh.has(s.id) ? i : -1));
+    const top = `<span class="eyebrow">Repeat ${rep} of ${LEARN_REPS} · ${REP_NAMES[rep - 1]}</span>${repDots(rep)}`;
+    actions('none'); fb(`${top}<p class="small muted">From move 1. Moves that are not yours to find play by themselves.</p>`);
+    let miss = 0;
+    for (let i = 0; i < seq.length; i++) {
+      const s = seq[i];
+      if (!s.n.mine || !fresh.has(s.id)) { await wait(i > last ? 150 : 260); chk(); playStep(s); continue; }
+      fb(`${top}<p><b>Your move.</b> What does the course play here?</p>${rep === 1 ? '<p class="small muted">Wait a moment and the arrow shows the move.</p>' : rep === 2 ? '<p class="small muted">No arrow now. A wrong move shows the right one.</p>' : '<p class="small muted">On your own. Play it clean.</p>'}`);
+      P.shapes = []; P.view = null; draw();
+      const r = await askTimedHint(s, rep === 1 ? REP_HINT_MS : null, {
+        onWrong: san => {
+          P.shapes = dedupe([...moveShapes(s), ...shapes(s.n.shapes)]); draw();
+          fb(`${top}<span class="eyebrow" style="color:var(--blunder)">Not <span class="o2-san">${esc(san)}</span>: play the arrow</span>` + commentHtml(s) + xNotes(s), 'wrong');
+        },
+      }); chk();
+      const bad = !!(r.wrongs || r.shown || (rep === LEARN_REPS && r.hinted));
+      if (bad) miss++;
+      play('right');
+      fb(`${top}<span class="eyebrow">✓ ${bad ? 'Got it' : 'Right'}</span><div class="o2-mv"><b>${esc(moveLabel(s.ply, s.san))}</b></div>`, 'right');
+      prog();
+    }
+    await wait(350); chk();
+    return miss;
+  }
+  /** what the finish card offers next. The lead swaps this for the road's own "next stop" logic. */
+  function afterLearnNext(c) {
+    const nl0 = nextLine(c), gt = nl0 && gate(c), nl = gt ? null : nl0;
+    return { nl, nl0, gt };
+  }
   function startLearn(c, l) {
     run(async () => {
       const chk = begin(c, 'learn', () => show('course', c.id));
@@ -1103,10 +1164,14 @@ const O2 = (() => {
       const relearn = !fresh.size;
       if (relearn) fresh = new Set(l.mine.map(s => s.id));
       const label = `Learn · Line ${idx + 1} of ${c.order.length}`;
-      head(label, l.title, 0, fresh.size * 2);
-      resetBoard();
-      fb(`<span class="eyebrow">Step 1 of 2 · walk through</span><p>${rich(l.intro || '')}</p><p class="small muted">${relearn ? 'You know these moves already: this is a refresher and does not change your reviews.' : `${plural(fresh.size, 'new move')} to learn. Follow the blue arrow and read why each move is played.`}</p>`);
+      const tot = Math.max(1, fresh.size * (1 + LEARN_REPS));
+      head(label, l.title, 0, tot);
+      // 1. the plan: idea + final position, before any move
+      resetBoard(l.endFen || null);
+      fb(learnPlanHtml(c, l, fresh.size, relearn), 'plan');
       await cont('Start'); chk();
+      actions('none'); resetBoard();
+      fb(`<span class="eyebrow">Step 1 of 2 · walk through</span><p>Follow the blue arrow and read why each move is played.</p>`);
       let k = 0;
       // a branch: the start it shares with its parent plays by itself (fast, no pauses), then a pause card at the split
       const par = l.parent && c.lineById.get(l.parent), split = l.split || 0;
@@ -1128,7 +1193,7 @@ const O2 = (() => {
           continue;
         }
         if (s.n.trig) { await clueQuestion(c, s, { withRule: true }); chk(); }
-        k++; head(`${label} · move ${k} of ${fresh.size}`, l.title, k - 1, fresh.size * 2);
+        k++; head(`${label} · move ${k} of ${fresh.size}`, l.title, k - 1, tot);
         fb(commentHtml(s, { eyebrow: 'Your move · play the blue arrow' }) + xNotes(s));
         P.shapes = dedupe([...moveShapes(s), ...shapes(s.n.shapes), ...xShapes(s)]);
         const xs = (s.n.x || []).map(x => norm(x.san));
@@ -1149,42 +1214,34 @@ const O2 = (() => {
         }
         if (s.n.quiz) { await quiz(s.n.quiz); chk(); }
       }
-      // step 2: from memory, only the new moves are asked; misses repeat the pass
-      let todo = new Set(fresh), pass = 0, k2 = 0;
-      while (todo.size && pass < 3) {
-        pass++;
-        fb(`<span class="eyebrow">Step 2 of 2 · from memory</span><h3>${pass === 1 ? 'Now play it without arrows' : `Once more: ${plural(todo.size, 'move')} to fix`}</h3><p class="small muted">The opponent's moves and the moves you already know are played for you. A wrong move shows the note again.</p>`);
-        actions('cont', 'Start'); await cont('Start'); chk();
-        resetBoard();
-        const last = Math.max(...seq.map((s, i) => todo.has(s.id) ? i : -1));
-        const missed = new Set();
-        for (let i = 0; i <= last; i++) {
-          const s = seq[i];
-          if (!s.n.mine || !todo.has(s.id)) { await wait(todo.has(s.id) ? 0 : 380); chk(); playStep(s); continue; }
-          fb(`<span class="eyebrow">Your move · from memory</span><p>What does the course play here?</p>`);
-          P.shapes = []; draw();
-          const r = await ask(s, {
-            onWrong: (san, e) => {
-              P.shapes = dedupe([...moveShapes(s), ...shapes(s.n.shapes)]); draw();
-              fb(`<span class="eyebrow" style="color:var(--blunder)">Not <span class="o2-san">${esc(san)}</span></span>` + commentHtml(s) + xNotes(s) + '<p class="small muted">Play the arrow move.</p>', 'wrong');
-            },
-          }); chk();
-          if (r.wrongs || r.shown) missed.add(s.id);
-          else { k2++; play('right'); fb(`<span class="eyebrow">✓ Right</span><div class="o2-mv"><b>${esc(moveLabel(s.ply, s.san))}</b></div>`, 'right'); }
-          head(`${label} · from memory`, l.title, fresh.size + Math.min(k2, fresh.size), fresh.size * 2);
-          if (r.wrongs || r.shown) { await cont(); chk(); }
+      // 2. repeat right away: the whole line from move 1, 3 times, help fading. Repeat 3 must be clean (a few extra tries).
+      let slipped = false;
+      for (let rep = 1; rep <= (fresh.size ? LEARN_REPS : 0); rep++) {   // a line with no moves of yours (idea line): nothing to repeat
+        for (let tries = 0; ; tries++) {
+          const again = rep === LEARN_REPS && tries > 0;
+          const intro = rep === 1 ? 'Now play the whole line from move 1. Wait a moment on your move and the arrow shows up.'
+            : rep === 2 ? 'Again from move 1. No arrow this time: it shows only after a wrong move.'
+            : again ? 'Almost! Once more on your own: play every move right to finish.'
+            : 'Last time, on your own. Play every move right to finish the line.';
+          fb(`<span class="eyebrow">Step 2 of 2 · Repeat ${rep} of ${LEARN_REPS}${again ? ` · try ${tries + 1}` : ''}</span>${repDots(rep)}<h3>${esc(REP_NAMES[rep - 1][0].toUpperCase() + REP_NAMES[rep - 1].slice(1))}</h3><p>${intro}</p><p class="small muted">The opponent's moves${fresh.size < l.mine.length ? ' and the moves you already know' : ''} are played for you.</p>`, 'plan');
+          head(`${label} · Repeat ${rep} of ${LEARN_REPS}`, l.title, fresh.size * rep, tot);
+          await cont(again ? 'Try again' : 'Start'); chk();
+          let pos = 0;
+          const miss = await learnRep(c, seq, fresh, rep, chk, () => { pos++; head(`${label} · Repeat ${rep} of ${LEARN_REPS}`, l.title, Math.min(tot, fresh.size * rep + pos), tot); });
+          if (rep < LEARN_REPS || !miss) break;
+          if (tries >= REP3_RETRIES) { slipped = true; break; }
         }
-        todo = missed;
       }
-      // finish
+      // 3. finish
       if (!relearn) srsLearn(c, [...fresh]);
       put('o2l', ckey(c, l.id), { done: 1 });
       changed();
       head(label, l.title, 1, 1);
       play('done'); try { H.confetti?.(); } catch {}
-      const nl0 = nextLine(c), gt = nl0 && gate(c), nl = gt ? null : nl0, dueN = dueCards([c]).length;
+      const { nl, nl0, gt } = afterLearnNext(c), dueN = dueCards([c]).length;
       actions('none');
-      fb(`<span class="eyebrow">Line learned</span><h3>${esc(l.title)}</h3><p>${relearn ? 'Refresher done.' : `${plural(fresh.size, 'new move')} added. ${fresh.size === 1 ? 'It comes' : 'They come'} back tomorrow for a quick review.`}</p>
+      fb(`<span class="eyebrow">Line learned</span>${repDots(LEARN_REPS, true)}<h3>${esc(l.title)}</h3><p>${relearn ? 'Refresher done. Your reviews are not changed.' : `${plural(fresh.size, 'new move')} added. <b>First review: tomorrow.</b>`}</p>
+        ${slipped ? '<p class="small muted">A slip or two in the last repeat is fine: the review tomorrow is where it sticks.</p>' : ''}
         <div class="controls">${nl ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn the next line</button>` : ''}
         ${dueN ? `<button class="btn${nl ? '' : ' primary'}" data-act="review" data-c="${esc(c.id)}">Review now (${dueN})</button>` : ''}
         <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl0 ? `<p class="small muted">Next: #${c.num?.get(nl0.id) || ''} ${esc(nl0.title)}${gt ? ` · ${esc(gt.text)}` : ''}</p>` : ''}`, 'right');

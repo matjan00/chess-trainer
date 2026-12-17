@@ -259,3 +259,14 @@
 .o2-line.o2-idea .t { font-style: italic; }
 .o2-num { display: inline-block; margin-right: 6px; font: 600 12px/1 var(--body); color: var(--muted, #888); font-variant-numeric: tabular-nums; }
 .o2-gate { align-self: center; }
+
+/* ---- learn flow (road): plan card + 3 fading repeats */
+.o2-plancard h3 { margin: 4px 0 2px; }
+.o2-plancard .o2-planbr { padding: 6px 10px; border-radius: 6px; background: var(--surface-2); }
+.o2-plancard .o2-plann { margin-top: 10px; font-size: 1.05em; }
+.o2-plancard .o2-plansteps { margin: 6px 0 0; padding-left: 20px; color: var(--ink-2); }
+.o2-plancard .o2-plansteps li { margin: 2px 0; }
+.o2-rep-dots { display: inline-flex; gap: 6px; margin-left: 10px; vertical-align: middle; }
+.o2-rep-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
+.o2-rep-dots i.on { background: var(--good); border-color: var(--good); }
+.o2-rep-dots i.cur { background: var(--o2-plan); border-color: var(--o2-plan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--o2-plan) 25%, transparent); }
