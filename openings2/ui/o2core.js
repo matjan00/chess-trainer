@@ -1151,10 +1151,13 @@ const O2 = (() => {
     return miss;
   }
   /** what the finish card offers next. The lead swaps this for the road's own "next stop" logic. */
+  /** after learning: the open stop (nl) or the next stop and why it still waits (nl0 + gt) */
   function afterLearnNext(c) {
-    const nl0 = nextLine(c), gt = nl0 && gate(c), nl = gt ? null : nl0;
-    return { nl, nl0, gt };
+    const nl = nextLine(c), m = roadOf(c), st = m.next != null ? m.stops[m.next] : null;
+    const nl0 = nl || (st ? c.lineById.get(st.lineId) : null), gt = !nl && st?.state === 'locked' ? { text: st.reason } : null;
+    return { nl, nl0, gt, num: st?.num };
   }
+  const roadNum = (c, l) => roadOf(c).stops.find(x => x.lineId === l.id)?.num;
   function startLearn(c, l) {
     run(async () => {
       const chk = begin(c, 'learn', () => show('course', c.id));
@@ -1163,7 +1166,7 @@ const O2 = (() => {
       let fresh = new Set(l.mine.filter(s => !srsGet(c, s.id)).map(s => s.id));
       const relearn = !fresh.size;
       if (relearn) fresh = new Set(l.mine.map(s => s.id));
-      const label = `Learn · Line ${idx + 1} of ${c.order.length}`;
+      const label = `Learn · Stop #${roadNum(c, l) || idx + 1} of ${roadOf(c).total}`;
       const tot = Math.max(1, fresh.size * (1 + LEARN_REPS));
       head(label, l.title, 0, tot);
       // 1. the plan: idea + final position, before any move
@@ -1234,17 +1237,18 @@ const O2 = (() => {
       }
       // 3. finish
       if (!relearn) srsLearn(c, [...fresh]);
-      put('o2l', ckey(c, l.id), { done: 1 });
+      { const old = H.progress.o2l[ckey(c, l.id)]; put('o2l', ckey(c, l.id), { ...(old || {}), done: 1, at: old?.at ?? now() }); }
+      if (!relearn) saveRoad(c);
       changed();
       head(label, l.title, 1, 1);
       play('done'); try { H.confetti?.(); } catch {}
-      const { nl, nl0, gt } = afterLearnNext(c), dueN = dueCards([c]).length;
+      const { nl, nl0, gt, num } = afterLearnNext(c), dueN = dueCards([c]).length;
       actions('none');
       fb(`<span class="eyebrow">Line learned</span>${repDots(LEARN_REPS, true)}<h3>${esc(l.title)}</h3><p>${relearn ? 'Refresher done. Your reviews are not changed.' : `${plural(fresh.size, 'new move')} added. <b>First review: tomorrow.</b>`}</p>
         ${slipped ? '<p class="small muted">A slip or two in the last repeat is fine: the review tomorrow is where it sticks.</p>' : ''}
         <div class="controls">${nl ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn the next line</button>` : ''}
         ${dueN ? `<button class="btn${nl ? '' : ' primary'}" data-act="review" data-c="${esc(c.id)}">Review now (${dueN})</button>` : ''}
-        <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl0 ? `<p class="small muted">Next: #${c.num?.get(nl0.id) || ''} ${esc(nl0.title)}${gt ? ` · ${esc(gt.text)}` : ''}</p>` : ''}`, 'right');
+        <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl0 ? `<p class="small muted">Next stop: #${num || ''} ${esc(nl0.title)}${gt ? ` · ${esc(gt.text)}` : ''}</p>` : ''}`, 'right');
     });
   }
   async function quiz(qz) {
