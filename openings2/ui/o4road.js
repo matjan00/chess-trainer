@@ -74,7 +74,8 @@
     while (p && p.idea) { if (seen.has(p.id)) return null; seen.add(p.id); p = p.parent ? by.get(p.parent) : null; }
     return p && !seen.has(p.id) ? p : null;
   }
-  const impOf = (c, l) => { const v = c.imp && c.imp.get ? c.imp.get(l.id) : undefined; return v != null ? v : (l.reach || 0); };
+  const impSrc = c => c.roadImp || c.imp;
+  const impOf = (c, l) => { const m = impSrc(c), v = m && m.get ? m.get(l.id) : undefined; return v != null ? v : (l.reach || 0); };
   function ordOf(c) {
     if (c.orderIdx) return id => c.orderIdx.has(id) ? c.orderIdx.get(id) : 1e6 + c.lines.findIndex(l => l.id === id);
     const order = (c.chapters || []).flatMap(ch => ch.lines || []), m = new Map(order.map((id, i) => [id, i]));
@@ -84,7 +85,7 @@
   /** builds (and caches on c._o4, keyed by c.imp) the road: {ids, idx, branchOf, depth, branches, own0} */
   function road(c) {
     const memo = c._o4;
-    if (memo && memo.imp === c.imp && memo.n === c.lines.length) return memo;
+    if (memo && memo.imp === impSrc(c) && memo.n === c.lines.length) return memo;
     const ord = ordOf(c), real = c.lines.filter(isTrainable);
     const cmp = (a, b) => (impOf(c, b) - impOf(c, a)) || (ord(a.id) - ord(b.id));
     const kids = new Map(), roots = [];
@@ -108,7 +109,7 @@
       const from = ids.length; walk(l, l.id, 0);
       branches.push({ id: l.id, title: l.title, chapter: chapterTitle(c, l), from, to: ids.length });
     }
-    const out = { imp: c.imp, n: c.lines.length, ids, idx: new Map(ids.map((id, i) => [id, i])), branchOf, depth, branches };
+    const out = { imp: impSrc(c), n: c.lines.length, ids, idx: new Map(ids.map((id, i) => [id, i])), branchOf, depth, branches };
     Object.defineProperty(c, '_o4', { value: out, writable: true, configurable: true, enumerable: false });
     return out;
   }

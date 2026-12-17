@@ -17,9 +17,9 @@ O2_UI = ROOT / "openings2" / "ui"
 def inline_o2(html):
     """The Openings tab (openings2/ui, BLUEPRINT section 6) goes into the page at three placeholders:
     o2.css at /*O2_CSS*/, o2.html at <!--O2_HTML-->, o2core.js + o2stats.js at /*O2_JS*/ (inside the module script)."""
-    parts = {"/*O2_CSS*/": (O2_UI / "o2.css").read_text(encoding="utf-8"),
+    parts = {"/*O2_CSS*/": (O2_UI / "o2.css").read_text(encoding="utf-8") + "\n" + (O2_UI / "o4.css").read_text(encoding="utf-8"),
              "<!--O2_HTML-->": (O2_UI / "o2.html").read_text(encoding="utf-8"),
-             "/*O2_JS*/": (O2_UI / "o2core.js").read_text(encoding="utf-8") + "\n" + (O2_UI / "o2stats.js").read_text(encoding="utf-8")}
+             "/*O2_JS*/": (O2_UI / "o4road.js").read_text(encoding="utf-8") + "\n" + (O2_UI / "o4roadui.js").read_text(encoding="utf-8") + "\n" + (O2_UI / "o2core.js").read_text(encoding="utf-8") + "\n" + (O2_UI / "o2stats.js").read_text(encoding="utf-8")}
     for k, v in parts.items():
         assert html.count(k) == 1, f"app.html must contain {k} exactly once"
         assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"

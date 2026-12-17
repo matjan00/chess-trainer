@@ -235,9 +235,10 @@ const O2 = (() => {
   /* ---------------------------------------------------------------- SRS (BLUEPRINT section 4) */
   /* v3 courses keep opening progress under their own keys (`caro@3/<id>`), so the old entries on every device are simply ignored (fresh start,
      no rows deleted); old ver-2 courses keep the old keys. Day points / streak (o2d) restart the same way with a '3:' key prefix. */
-  const ckey = (c, id) => c.ver === 3 ? `${c.id}@3/${id}` : `${c.id}/${id}`;
+  const NS = '@4';   // road rebuild (2026-12-17): fresh opening progress under `caro@4/<id>`; @3 rows are ignored, not deleted
+  const ckey = (c, id) => c.ver === 3 ? `${c.id}${NS}/${id}` : `${c.id}/${id}`;
   const o2dKey = (t = now()) => (COURSES.some(c => c.ver === 3) ? '3:' : '') + dayKey(t);
-  const liveKey = k => COURSES.some(c => k.startsWith(c.ver === 3 ? `${c.id}@3/` : `${c.id}/`));
+  const liveKey = k => COURSES.some(c => k.startsWith(c.ver === 3 ? `${c.id}${NS}/` : `${c.id}/`));
   /** opening answers recorded since `t` (ms), current progress namespace only (the Today tab reads this, not progress.o2c) */
   const reviewedSince = t => Object.entries(H.progress.o2c || {}).filter(([k, v]) => (v.t || 0) >= t && liveKey(k)).length;
   const hasProgress = () => Object.keys(H.progress.o2c || {}).some(liveKey);
@@ -343,7 +344,7 @@ const O2 = (() => {
     else if (result === 'hint') { lv = Math.max(1, lv); st++; due = t + pickDays(t, lv) * DAY; }
     else { lv = Math.max(1, lv - 2); w++; st = 0; due = t + lapseDay(t) * DAY; }   // softer mistakes: two boxes down, back tomorrow (or the next day with room)
     loadAdd(due, 1);
-    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b });
+    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b, a: t });   // a = answer time (record() re-stamps t)
     dayAdd({ rev: 1, wrong: result === 'wrong' ? 1 : 0, ms: spent() });
     return { lv, prevLv, due, result };
   }
@@ -386,44 +387,51 @@ const O2 = (() => {
     for (const id of c.order) { const t = H.progress.o2l[ckey(c, id)]?.t || 0; if (t > last) last = t; }
     return { total: c.cards.length, fresh, learning, mature, due, last, learnedLines, lines: real.length };
   }
-  /* One path per course (user 2026-12-04): lines are learned in importance order (c.learnOrder, number #1, #2, ...). The next line opens when
-       1. today's opening reviews are done,
-       2. every line you learned in this course has had its first review (so at most one new line per course per day), and
-       3. tomorrow still has room (fewer than DAY_CAP moves planned).
-     Any line can still be learned early with "Learn anyway". gate(c) -> null (open) or {kind, text}. */
-  const minBox = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => srsGet(c, s.id)?.lv || 0)) : 0;
-  const unreviewed = c => c.order.map(id => c.lineById.get(id)).find(l => !l.idea && lineLearned(c, l) && l.mine.some(s => { const st = srsGet(c, s.id); return st && !(st.n > 0); })) || null;
+  /* THE ROAD (user 2026-12-17, road/PLAN.md): one straight road per course, branch by branch (O4Road.roadOrder). ONE unlock rule:
+     the next stop opens when the stop before it was learned and later reviewed right on a later day (sticky). The order is frozen the
+     first time you learn a line in the course (o2l key '_road' keeps the importance numbers), so new games never reshuffle the road. */
+  const RD = new Proxy({}, { get: (_, k) => ((typeof window !== 'undefined' && window.O4Road) || globalThis.O4Road)[k] });   // looked up when used (tests load o2core first)
+  const ioOf = c => c._io || (c._io = { card: id => srsGet(c, id), learned: id => H.progress.o2l[ckey(c, id)] || null });
+  function freezeRoad(c) {
+    const r = H.progress.o2l?.[ckey(c, '_road')];
+    const key = r?.imp ? JSON.stringify(r.imp) : '';
+    if (c._roadKey === key) return;
+    c._roadKey = key; c.roadImp = key ? new Map(Object.entries(r.imp)) : null;
+  }
+  function saveRoad(c) {
+    if (H.progress.o2l[ckey(c, '_road')]?.imp || !c.imp) return;
+    put('o2l', ckey(c, '_road'), { imp: Object.fromEntries(c.imp) });
+    freezeRoad(c);
+  }
+  const roadOf = c => { freezeRoad(c); return RD.roadModel(c, ioOf(c), now()); };
+  /** the open stop of the road (or null) */
+  const nextLine = c => { freezeRoad(c); return RD.roadNext(c, ioOf(c), now()); };
+  /** a stop's lock: null when open/done, else {kind:'road', text} */
+  function lockInfo(c, l) {
+    if (l.idea) return null; freezeRoad(c);
+    const st = RD.stopState(c, l, ioOf(c), now());
+    return st && st.state === 'locked' ? { kind: 'road', text: st.reason || 'Locked' } : null;
+  }
+  /** kept for old callers: null when a stop is open to learn, else the reason the next stop waits */
   function gate(c) {
-    if (c.ver !== 3) return null;
-    const due = dueCards().length;
-    if (due) return { kind: 'reviews', text: `Do today's ${plural(due, 'review')} first` };
-    const u = unreviewed(c);
-    if (u) return { kind: 'first', line: u, text: `Opens after the first review of ${u.title} (${whenText(nextDueOf(c, u))})` };
-    if ((forecast(2)[1]?.n || 0) >= DAY_CAP) return { kind: 'full', text: `Tomorrow already has ${DAY_CAP} moves to review. Opens again tomorrow` };
-    return null;
+    if (nextLine(c)) return null;
+    const m = roadOf(c), s = m.next != null ? m.stops[m.next] : null;
+    return s && s.state === 'locked' ? { kind: 'road', text: s.reason } : null;
   }
-  const nextDueOf = (c, l) => Math.min(...l.mine.map(s => srsGet(c, s.id)?.due ?? Infinity));
-  /* Inside one tree (family) the lines come one after another (user 2026-12-04): a line opens only when the line before it in the same tree
-     has been answered right 3 times in a row (every move of it, first try, no hint). Once reached it stays open, even after a later miss
-     (b = best run ever). Old answers from before this rule count with their current run (s). */
-  const SOLID = 3;
-  const runOf = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => { const st = srsGet(c, s.id); return st ? Math.max(st.b || 0, st.r ?? st.s ?? 0) : 0; })) : SOLID;
-  function treePrev(c, l) {
-    if (c.ver !== 3 || !c.fam) return null;
-    const f = c.fam.get(l.id), list = c.learnOrder.filter(id => c.fam.get(id) === f), i = list.indexOf(l.id);
-    return i > 0 ? c.lineById.get(list[i - 1]) : null;
+  const minBox = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => srsGet(c, s.id)?.lv || 0)) : 0;
+  /** after a scored review answer: mark every learned line holding this card that now passes (sticky 'p' on its o2l row) */
+  function markPassed(c, cardId) {
+    const io = ioOf(c), t = now();
+    for (const id of c.linesOf.get(cardId) || []) {
+      const l = c.lineById.get(id); if (!l || l.idea || !lineLearned(c, l)) continue;
+      if (RD.lineJustPassed(c, l, io, t)) put('o2l', ckey(c, l.id), { ...H.progress.o2l[ckey(c, l.id)], ...RD.passMark(t) });
+    }
   }
-  function treeLock(c, l) {
-    if (c.ver !== 3 || l.idea || lineLearned(c, l)) return null;
-    const p = treePrev(c, l); if (!p) return null;
-    if (!lineLearned(c, p)) return { kind: 'tree', line: p, text: `Opens after ${p.title} (learn that one first)` };
-    const k = runOf(c, p);
-    return k >= SOLID ? null : { kind: 'tree', line: p, text: `Opens when ${p.title} is right ${SOLID} times in a row (now ${Math.min(k, SOLID)}/${SOLID})` };
+  /** after load / sync: lines that pass from reviews done on another device get their mark */
+  function sweepPassed() {
+    for (const c of COURSES) { if (c.ver !== 3) continue; freezeRoad(c); const t = now();
+      for (const id of RD.linesToMark(c, ioOf(c)) || []) put('o2l', ckey(c, id), { ...H.progress.o2l[ckey(c, id)], ...RD.passMark(t) }); }
   }
-  /** the lock of a line: its tree first, then (for the next line of the path only) the daily gate */
-  const lockInfo = (c, l) => treeLock(c, l) || (l === nextLine(c) ? gate(c) : null);
-  /** "Next up": the first unlearned line of the importance order whose tree lets it in */
-  const nextLine = c => c.learnOrder.map(id => c.lineById.get(id)).find(l => l && !l.idea && !lineLearned(c, l) && !treeLock(c, l)) || null;
   function dueCards(cs = COURSES) {
     spreadLapses();
     const out = [];
@@ -574,7 +582,7 @@ const O2 = (() => {
     if (which === 'course') renderCourse(curCourse);
     window.scrollTo({ top: 0 });
   }
-  function refresh() { loadReset(); spreadMemo = ''; if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
+  function refresh() { loadReset(); spreadMemo = ''; try { sweepPassed(); } catch (e) { console.warn(e); } if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
 
   /* ---- mini boards (thrown away on every re-render) */
   let minis = [];
@@ -603,11 +611,11 @@ const O2 = (() => {
         <p>${Object.entries(sum.byCourse).map(([id, n]) => `${esc(COURSES.find(c => c.id === id)?.title)}: ${n}`).join(' · ')}${sum.n > CAP ? ` · first ${CAP} now, then "keep going"` : ''}</p></div>
         <button class="btn primary" data-act="daily">Start review</button></div>`;
     } else {
-      const c = COURSES.find(x => nextLine(x) && !gate(x)), l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
-      const g = !c && COURSES.find(nextLine) ? gate(COURSES.find(nextLine)) : null;
+      const c = COURSES.find(x => nextLine(x)), l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
+      const anyLeft = COURSES.some(x => roadOf(x).doneCount < roadOf(x).total);
       banner = `<div class="card o2-banner"><div><span class="eyebrow">${anyLearned ? 'Nothing to review today' : 'Start here'}</span>
-        <h3>${l ? `${anyLearned ? `Learn a new line in ${esc(c.title)}` : `Start with ${esc(c.title)}`}: ${esc(l.title)}` : g ? 'New lines open tomorrow' : 'All lines learned'}</h3>
-        <p>${l ? 'Lines come in order: the ones you meet most often first. ' : g ? 'You learned a new line in every course: let them settle with tomorrow\'s review first. ' : ''}${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board, then it comes back for short reviews.'}</p></div>
+        <h3>${l ? `${anyLearned ? `Next stop in ${esc(c.title)}` : `Start with ${esc(c.title)}`}: #${roadOf(c).stops.find(x => x.lineId === l.id)?.num || ''} ${esc(l.title)}` : anyLeft ? 'New lines open after your next review' : 'All lines learned'}</h3>
+        <p>${l ? 'Each opening is one road: learn a line, get it right in the next day\'s review, and the next stop opens. ' : anyLeft ? 'Every road waits for a review: get the last line right and the next stop opens. ' : ''}${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board, then it comes back for short reviews.'}</p></div>
         ${l ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">${anyLearned ? 'Learn it' : 'Start'}</button>` : ''}</div>`;
     }
     const st = streak();
@@ -615,21 +623,14 @@ const O2 = (() => {
       <div class="o2-hhead"><div><h2>Openings</h2><p class="muted">Learn each line once on the board, then keep it fresh with a few moves a day.</p></div>
       ${st ? `<div class="o2-streak"><b>${st}</b>-day streak</div>` : ''}</div>
       ${banner}
-      <div class="o2-cgrid">${COURSES.map(c => {
-        const i = courseInfo(c), nl = nextLine(c);
-        return `<button class="card o2-ccard" data-act="course" data-c="${esc(c.id)}">
-          <div class="o2-crow"><div><span class="side-chip ${c.side}">${c.side === 'white' ? 'White' : 'Black'}</span>${c.draft ? ' <span class="o2-kind draft">Draft</span>' : ''}<h3>${esc(c.title)}</h3><span class="small muted">${esc(c.sub || '')}</span></div>${ring(i.total ? i.mature / i.total : 0, `${i.mature} of ${i.total} moves mature`)}</div>
-          ${stateBar(i)}
-          <div class="o2-meta"><span><b>${i.due}</b> due</span><span><b>${i.learnedLines}</b>/${i.lines} lines</span><span>${i.last ? `Studied ${agoText(i.last)}` : 'Not started'}</span></div>
-          <div class="small">${nl ? `Next: <b>#${c.num?.get(nl.id) || ''} ${esc(nl.title)}</b>${gate(c) ? `<br><span class="muted">🔒 ${esc(gate(c).text)}</span>` : ' · <span class="o2-nextup">open now</span>'}` : 'All lines learned'}</div></button>`;
-      }).join('')}</div>
+      ${window.O4RoadUI.renderRoadHome(COURSES.map(c => ({ ...roadOf(c), sub: c.sub || '' })), { now: now() })}
       <div id="o2-home-extra"></div>`;
     const extra = $('#o2-home-extra');
     homeBlocks.forEach(fn => { try { fn(extra); } catch (e) { console.warn(e); } });
   }
 
   /* ---- B. course page */
-  const TABS = [['learn', 'Learn'], ['review', 'Review'], ['ideas', 'Ideas']];
+  const TABS = [['learn', 'Road'], ['review', 'Review'], ['ideas', 'Ideas']];
   function renderCourse(c, keepScroll) {
     if (!c) return show('home');
     clearMinis();
@@ -649,8 +650,7 @@ const O2 = (() => {
       </div>
       <div class="o2-cact">
         ${i.due ? `<button class="btn primary" data-act="review" data-c="${esc(c.id)}">Review ${plural(i.due, 'move')}</button>` : ''}
-        ${nl ? (gate(c) ? `<span class="small muted o2-gate">Next: <b>#${c.num?.get(nl.id) || ''} ${esc(nl.title)}</b> · 🔒 ${esc(gate(c).text)}</span>`
-          : `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn next: #${c.num?.get(nl.id) || ''} ${esc(nl.title)}</button>`) : ''}
+        ${nl ? `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn next: #${roadOf(c).stops.find(x => x.lineId === nl.id)?.num || ''} ${esc(nl.title)}</button>` : ''}
         <button class="btn" data-act="tree" data-c="${esc(c.id)}">Move tree</button>
       </div>
       <div class="oc-tabs" role="tablist" aria-label="Parts of this course">${tabs.map(([id, lab]) => `<button role="tab" aria-selected="${id === tab}" data-tab="${id}">${esc(lab)}</button>`).join('')}</div>
@@ -662,6 +662,7 @@ const O2 = (() => {
     else { const s = sections.find(s => s.id === tab); try { s.render(c, panel); } catch (e) { console.warn(e); panel.textContent = 'This part could not be shown.'; } }
     drawMinis(panel);
     if (keepScroll) window.scrollTo({ top: y });
+    else if (tab === 'learn') requestAnimationFrame(() => document.getElementById(window.O4RoadUI.HERE_ID)?.scrollIntoView({ block: 'center' }));
   }
   function nextText(t) {
     const e = endOfDay();
@@ -696,39 +697,9 @@ const O2 = (() => {
     return par && s ? `leaves ${par.title} at ${moveLabel(s.ply, s.san)}` : '';
   }
   function tabLearn(c) {
-    const desk = matchMedia('(min-width: 900px)').matches;
-    const nl = nextLine(c);
-    // chapters with the most important lines first; a finished chapter goes to the bottom
-    const best = ch => Math.min(...ch.lines.map(id => { const l = c.lineById.get(id); return l && !l.idea && !lineLearned(c, l) ? (c.num?.get(id) ?? 999) : 999; }));
-    const chs = c.ver === 3 ? c.chapters.slice().sort((a, b) => best(a) - best(b)) : c.chapters;
-    return chs.map(ch => {
-      const tree = chapterTree(c, ch), ls = tree.map(x => x.l);
-      const lr = ls.filter(l => !l.idea), done = lr.filter(l => lineLearned(c, l)).length;
-      const open = H.store.get(`o2ch.${c.id}.${ch.id}`, true);
-      return `<details class="o2-chap" data-ch="${esc(ch.id)}"${open ? ' open' : ''}><summary><span class="t">${esc(ch.title)}</span><span class="small muted">${done}/${lr.length} learned</span>
-        <span class="o2-chbar"><i style="width:${lr.length ? done / lr.length * 100 : 0}%"></i></span></summary>
-        ${ch.intro ? `<p class="small muted o2-chintro">${rich(ch.intro)}</p>` : ''}
-        <div class="o2-lines">${tree.map(({ l, depth }) => {
-          if (l.idea) { const lv = leavesText(c, l), r = reachText(l.reach);
-            return `<div class="o2-line o2-idea${depth ? ' o2-sub' : ''}" style="--d:${Math.min(depth, 3)}" data-line="${esc(l.id)}">
-            ${desk ? `<div class="o2-mini" data-mini="${esc(l.endFen)}" data-orient="${c.side}"></div>` : ''}
-            <div class="o2-lmain"><div class="o2-lt"><span class="medal-dot"></span><span class="t">${esc(l.title)}</span><span class="o2-ideatag">Know the idea</span></div>
-              ${lv ? `<div class="small muted o2-leaves">${esc(lv)}</div>` : ''}
-              <div class="o2-lmeta"><span class="small muted">No daily reviews · read it once with Study</span>${r ? `<span class="small muted">${r}</span>` : ''}</div></div>
-            <div class="o2-lbtn"><button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Study</button></div></div>`; }
-          const i = lineInfo(c, l), r = reachText(c.imp?.get(l.id) ?? l.reach), lock = lockInfo(c, l), lv = leavesText(c, l), num = c.num?.get(l.id);
-          return `<div class="o2-line lv${i.badge}${nl === l ? ' next' : ''}${lock ? ' locked' : ''}${depth ? ' o2-sub' : ''}" style="--d:${Math.min(depth, 3)}" data-line="${esc(l.id)}">
-            ${desk ? `<div class="o2-mini" data-mini="${esc(l.endFen)}" data-orient="${c.side}"></div>` : ''}
-            <div class="o2-lmain"><div class="o2-lt"><span class="medal-dot" title="${LEVEL_NAME[i.badge]}">${i.badge ? (i.badge >= 2 ? '★' : '·') : ''}</span>${num && !i.learned ? `<span class="o2-num" title="Learning order">#${num}</span>` : ''}<span class="t">${esc(l.title)}</span>${l.trunk ? '<span class="o2-trunk">Main line</span>' : ''}${nl === l ? '<span class="o2-nextup">Next up</span>' : ''}</div>
-              ${lv ? `<div class="small muted o2-leaves">${esc(lv)}</div>` : ''}
-              ${lock ? `<div class="small o2-lock">🔒 ${esc(lock.text)}</div>` : ''}
-              <div class="o2-lmeta"><span class="o2-kind ${l.kind}">${KIND[l.kind] || esc(l.kind)}</span><span class="status ${i.state}">${STATE[i.state]}${i.state === 'due' ? ` · ${i.due}` : ''}</span>${i.learned && i.next != null ? `<span class="o2-next${i.due ? ' due' : ''}">${nextText(i.next)}</span><span class="o2-dots" title="Box ${i.minLv} of ${MAXLV}" aria-label="Lowest box ${i.minLv} of ${MAXLV}">${Array.from({ length: MAXLV }, (_, j) => `<i${j < i.minLv ? ' class="on"' : ''}></i>`).join('')}</span>` : ''}<span class="small muted">${plural(i.cards, 'move')}</span>${r ? `<span class="small muted">${r}</span>` : ''}</div></div>
-            <div class="o2-lbtn">${!i.learned ? (nl === l && !lock ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn</button>` : `<button class="btn" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn anyway</button>`)
-              : i.due ? `<button class="btn primary" data-act="review-line" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Review</button>`
-              : `<button class="btn" data-act="practise-line" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Practise</button>`}
-              <button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Study</button></div></div>`;
-        }).join('') || '<p class="muted small">No lines in this chapter yet.</p>'}</div></details>`;
-    }).join('') || '<p class="muted">This course has no lines yet.</p>';
+    if (c.ver !== 3) return '<p class="muted">This course has no road.</p>';
+    const exp = H.store.get('o4exp.' + c.id, []);
+    return window.O4RoadUI.renderRoad(roadOf(c), { now: now(), expand: Array.isArray(exp) ? exp : [] });
   }
   function tabReview(c) {
     const i = courseInfo(c);
@@ -767,10 +738,11 @@ const O2 = (() => {
   }
   function tabIdeas(c) {
     const ideas = c.ideas || [], st = c.structures || [], rb = ruleBook(c);
-    if (!ideas.length && !st.length && !rb) return '<p class="muted">No ideas for this course yet.</p>';
+    const il = window.O4RoadUI.renderIdeaList({ courseId: c.id, lines: c.lines.filter(l => l.idea).map(l => ({ id: l.id, title: l.title, leaves: leavesText(c, l), reach: reachText(l.reach) })) });
+    if (!ideas.length && !st.length && !rb) return il || '<p class="muted">No ideas for this course yet.</p>';
     const card = (t, text, fen, sh, eyebrow) => `<div class="card o2-idea">${fen ? `<div class="o2-ideab" data-mini="${esc(fen)}" data-orient="${c.side}" data-shapes="${esc((sh || []).join(' '))}"></div>` : ''}
       <div><span class="eyebrow">${eyebrow}</span><h3>${esc(t)}</h3><p>${rich(text)}</p></div></div>`;
-    return `<div class="o2-ideas">${ideas.map(x => card(x.t, x.text, x.fen, x.shapes, 'Idea')).join('')}${st.map(x => card(x.t, x.text, x.fen, x.shapes, 'Pawn structure')).join('')}</div>${rb}`;
+    return `${il}<div class="o2-ideas">${ideas.map(x => card(x.t, x.text, x.fen, x.shapes, 'Idea')).join('')}${st.map(x => card(x.t, x.text, x.fen, x.shapes, 'Pawn structure')).join('')}</div>${rb}`;
   }
 
   /* ================================================================ C. trainer */
@@ -1390,7 +1362,7 @@ const O2 = (() => {
             S.answered.add(key); S.asked++; qn++;
             if (practice) { if (res === 'wrong') srsAnswer(c, s.id, 'pwrong'); else spent(); }
             else {
-              const r = srsAnswer(c, s.id, res); notes.set(key, srsNote(r));
+              const r = srsAnswer(c, s.id, res); notes.set(key, srsNote(r)); markPassed(c, s.id);
               if (res === 'wrong') S.back++; else if (r.lv > r.prevLv) S.up++; else S.stay++;
             }
             if (practice) notes.set(key, 'Practice: schedule unchanged');
@@ -1586,6 +1558,7 @@ const O2 = (() => {
       case 'practise-line': if (c && l) { curCourse = c; practiseLine(c, l); } return;
       case 'drill': if (c) { curCourse = c; drillDifficult(c); } return;
       case 'tree': if (c) { curCourse = c; openTree(c, []); } return;
+      case 'road-here': { const h = document.getElementById(window.O4RoadUI?.HERE_ID || 'o4-here'); h?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     }
   }
   /** Q1: a tap on the board. Handled on pointerdown (phones: chessground cancels touchstart on a board that cannot move, so no click follows) and on click. */
@@ -1619,6 +1592,8 @@ const O2 = (() => {
     if (k === 'f') { P.flipped = !P.flipped; return draw(); }
   }
   function onToggle(e) {
+    const bd = e.target.closest?.('details.o4-bdone');
+    if (bd && curCourse && bd.dataset.branch) { const k = 'o4exp.' + curCourse.id, v = new Set(H.store.get(k, [])); bd.open ? v.add(bd.dataset.branch) : v.delete(bd.dataset.branch); H.store.set(k, [...v]); }
     const d = e.target.closest?.('details.o2-chap');
     if (d && curCourse) H.store.set(`o2ch.${curCourse.id}.${d.dataset.ch}`, d.open);
   }
@@ -1635,6 +1610,7 @@ const O2 = (() => {
     COURSES = (data?.courses || []).filter(c => c && c.lines && c.nodes);
     DRAFT = COURSES.some(c => c.draft);
     COURSES.forEach(prep);
+    try { sweepPassed(); } catch (e) { console.warn(e); }
     evalOn = H.store.get('o2eval', false);
     if (!ROOT.dataset.o2) {
       ROOT.dataset.o2 = '1';
@@ -1654,7 +1630,7 @@ const O2 = (() => {
     addHomeBlock(fn) { homeBlocks.push(fn); if (screen === 'home' && ROOT) renderHome(); },
     squareAt, tapSquare, playScript, openTree, startLearn, startStudy, reviewCourse,
     forecast, intervalText, dayPointKey: o2dKey, reviewedSince, hasProgress,
-    srs: { reviewAsksClue, lockInfo, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
+    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
     rich, toast,
     get hooks() { return H; },
   };

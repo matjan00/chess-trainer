@@ -42,6 +42,7 @@ const ctx = {
 ctx.window.document = ctx.document;
 vm.createContext(ctx);
 vm.runInContext(read('docs/vendor/chess.min.js') + ';this.Chess = Chess;', ctx);
+ctx.window.O4Road = require('../../ui/o4road.js'); ctx.window.O4RoadUI = require('../../ui/o4roadui.js');
 vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
 const O2 = ctx.O2;
 
@@ -56,7 +57,7 @@ const COURSES = O2.courses();
 const DAY = 86400000;
 const at = (d, h, m = 0) => new Date(2026, 11, d, h, m, 0).getTime();   // December 2026, local
 const reset = () => { for (const k of Object.keys(progress)) delete progress[k]; for (const k of O2.KINDS) progress[k] = {}; O2.srs.resetLoad(); };
-const ck = (c, id) => `${c.id}@3/${id}`;
+const ck = (c, id) => `${c.id}@4/${id}`;
 const ioOf = c => ({ card: id => O2.srs.get(c, id), learned: id => progress.o2l[ck(c, id)] || null });
 // what the lead's startLearn will do: learn the fresh moves, write the learn record with `at`
 function learn(c, l) {

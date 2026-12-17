@@ -46,7 +46,7 @@ const ctx = {
 ctx.window.document = ctx.document;
 vm.createContext(ctx);
 vm.runInContext(read('docs/vendor/chess.min.js') + ';this.Chess = Chess;', ctx);
-vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
+vm.runInContext("window.O4Road = O4Road; window.O4RoadUI = O4RoadUI;", Object.assign(ctx, { O4Road: require('../../ui/o4road.js'), O4RoadUI: require('../../ui/o4roadui.js') })); vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
 const O2 = ctx.O2, Chess = ctx.Chess;
 
 let boards = [];
@@ -68,7 +68,7 @@ const $ = s => root.querySelector(s);
 const DAY = 86400000, t = O2.now();
 const C = O2.courses()[0];
 const L = id => C.lineById.get(id);
-const key = id => `${C.id}@3/${id}`;
+const key = id => `${C.id}@4/${id}`;
 const reset = () => { for (const k of Object.keys(progress)) delete progress[k]; progress.o2c = {}; progress.o2l = {}; progress.o2d = {}; O2.srs.resetLoad(); boards = []; fbLog.length = 0; fbHtml = ''; };
 const tick = (ms = 5) => new Promise(r => setTimeout(r, ms));
 const bar = () => $('#o2-actions').innerHTML;
@@ -120,7 +120,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
   ok('old-key entries are ignored (line learned)', !O2.srs.lineInfo(C, L('cl-main')).learned);
   ok('Today counters ignore old entries', O2.reviewedSince(0) === 0 && O2.hasProgress() === false);
   O2.srs.learn(C, [k0.id]);
-  ok('learn writes the @3 key', !!progress.o2c[key(k0.id)] && Object.keys(progress.o2c).filter(k => k.includes('@3/')).length === 1);
+  ok('learn writes the @4 key', !!progress.o2c[key(k0.id)] && Object.keys(progress.o2c).filter(k => k.includes('@4/')).length === 1);
   ok('day points use the 3: prefix', Object.keys(progress.o2d).length === 1 && Object.keys(progress.o2d)[0].startsWith('3:'), Object.keys(progress.o2d));
   ok('Today counters see the new entry only', O2.reviewedSince(0) === 1 && O2.hasProgress() === true);
   ok('streak restarts for v3 (old o2d keys ignored)', (() => { const d = new Date(O2.now()); const y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); progress.o2d[y] = { rev: 5 }; return O2.dayPointKey() === '3:' + y && !!progress.o2d['3:' + y]; })());
@@ -209,7 +209,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
     ok('review finished', /Review finished/.test(fbText()), fbText().slice(0, 100));
     ok('at most one Q1 for the line in this run', fbLog.filter(x => /Question 1/.test(x)).length === 1, fbLog.filter(x => /Question 1/.test(x)).length);
     ok('review never asked Q2', !fbLog.some(x => /Question 2/.test(x)));
-    ok('answers were saved under the @3 keys', mine.every(s => progress.o2c[key(s.id)].n >= 1) && !Object.keys(progress.o2c).some(k => !k.includes('@3/')));
+    ok('answers were saved under the @4 keys', mine.every(s => progress.o2c[key(s.id)].n >= 1) && !Object.keys(progress.o2c).some(k => !k.includes('@4/')));
   }
 
   // ---------- 7. review: a later clean review does not ask Q1; a missed card does
@@ -283,7 +283,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
     ok('branch learn: shared start was shown before the pause (6 moves) and the split move played', C.seq['adv-h4'].slice(0, 7).every(s => true) && saw.pauseFen && posOf(saw.pauseFen) === posOf(C.seq['adv-h4'][6].after), saw.pauseFen);
     ok('branch learn: Q1 then Q2 asked at the trigger move', saw.q1 && saw.q2);
     ok('branch learn: Q2 offers the rule + the "not" rules, 3 buttons', saw.opts && saw.opts.length === 3 && saw.opts.includes('h4 against your bishop'), JSON.stringify(saw.opts));
-    ok('branch learn: line saved under the @3 key', !!progress.o2l[key('adv-h4')] && L('adv-h4').mine.every(s => progress.o2c[key(s.id)]));
+    ok('branch learn: line saved under the @4 key', !!progress.o2l[key('adv-h4')] && L('adv-h4').mine.every(s => progress.o2c[key(s.id)]));
     ok('branch learn: no console errors', !errors.length, errors.join(' | '));
   }
   reset(); errors.length = 0;
