@@ -246,7 +246,7 @@ const O2 = (() => {
   const isDue = s => !!s && s.due <= endOfDay();
   const isDifficult = s => !!s && ((s.w || 0) >= 2 || ((s.n || 0) >= 3 && (s.w || 0) / s.n >= 0.34));
   const isLapse = s => !!s && (s.n || 0) > 0 && (s.s || 0) === 0;   // the last scored answer was a miss
-  function put(kind, id, v) { const { t, ...rest } = v; H.record(kind, id, rest); }
+  function put(kind, id, v) { const { t, ...rest } = v; H.record(kind, id, rest); roadCache = new Map(); }
   /* missed moves per calendar day (overdue ones count for today) */
   function lapsesByDay() {
     const m = new Map(), e = endOfDay(), today = dayKey();
@@ -359,8 +359,9 @@ const O2 = (() => {
   }
   function srsLearn(c, ids) {
     const t = now();
-    if (LOAD) for (const id of ids) { const o = srsGet(c, id); if (o) loadAdd(o.due, -1); loadAdd(t + IV[1] * DAY, 1); }
-    for (const id of ids) put('o2c', ckey(c, id), { lv: 1, due: t + IV[1] * DAY, n: 0, w: 0, s: 0 });
+    const d0 = new Date(t), due1 = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + IV[1], d0.getHours(), d0.getMinutes(), d0.getSeconds()).getTime();   // IV[1] calendar days on, same clock time (DST-safe)
+    if (LOAD) for (const id of ids) { const o = srsGet(c, id); if (o) loadAdd(o.due, -1); loadAdd(due1, 1); }
+    for (const id of ids) put('o2c', ckey(c, id), { lv: 1, due: due1, n: 0, w: 0, s: 0 });
     dayAdd({ new: ids.length, ms: spent() });
   }
   const lineLearned = (c, l) => !!H.progress.o2l[ckey(c, l.id)];
@@ -403,13 +404,21 @@ const O2 = (() => {
     put('o2l', ckey(c, '_road'), { imp: Object.fromEntries(c.imp) });
     freezeRoad(c);
   }
-  const roadOf = c => { freezeRoad(c); return RD.roadModel(c, ioOf(c), now()); };
+  let roadCache = new Map(), roadCacheDay = '';
+  const roadOf = c => {
+    const dk = dayKey(); if (dk !== roadCacheDay) { roadCache = new Map(); roadCacheDay = dk; }
+    freezeRoad(c);
+    let m = roadCache.get(c); if (!m) { m = RD.roadModel(c, ioOf(c), now()); roadCache.set(c, m); }
+    return m;
+  };
+  /** road index of a line (Infinity when it is not on the road) */
+  const roadIdx = (c, id) => { const i = roadOf(c).stops.findIndex(x => x.lineId === id); return i < 0 ? Infinity : i; };
   /** the open stop of the road (or null) */
-  const nextLine = c => { freezeRoad(c); return RD.roadNext(c, ioOf(c), now()); };
+  const nextLine = c => { const s = roadOf(c).stops.find(x => x.state === 'open'); return s ? c.lineById.get(s.lineId) : null; };
   /** a stop's lock: null when open/done, else {kind:'road', text} */
   function lockInfo(c, l) {
     if (l.idea) return null; freezeRoad(c);
-    const st = RD.stopState(c, l, ioOf(c), now());
+    const st = roadOf(c).stops.find(x => x.lineId === l.id);
     return st && st.state === 'locked' ? { kind: 'road', text: st.reason || 'Locked' } : null;
   }
   /** kept for old callers: null when a stop is open to learn, else the reason the next stop waits */
@@ -582,7 +591,7 @@ const O2 = (() => {
     if (which === 'course') renderCourse(curCourse);
     window.scrollTo({ top: 0 });
   }
-  function refresh() { loadReset(); spreadMemo = ''; try { sweepPassed(); } catch (e) { console.warn(e); } if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
+  function refresh() { loadReset(); spreadMemo = ''; roadCache = new Map(); try { sweepPassed(); } catch (e) { console.warn(e); } if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
 
   /* ---- mini boards (thrown away on every re-render) */
   let minis = [];
@@ -1308,11 +1317,17 @@ const O2 = (() => {
     const m = new Map();
     for (const x of items) {
       const card = x.c.cardById.get(x.id); if (!card) continue;
-      const k = x.c.id + '/' + card.line;
-      if (!m.has(k)) m.set(k, { c: x.c, line: x.c.lineById.get(card.line), ids: new Set() });
+      // a move is asked inside the first LEARNED line of the road that holds it (x.line forces a line, e.g. "Review" on one stop)
+      let lid = x.line || card.line;
+      if (!x.line && x.c.ver === 3) {
+        const own = (x.c.linesOf.get(x.id) || []).filter(id => { const l = x.c.lineById.get(id); return l && !l.idea && lineLearned(x.c, l); });
+        if (own.length) lid = own.sort((a, b) => roadIdx(x.c, a) - roadIdx(x.c, b))[0];
+      }
+      const k = x.c.id + '/' + lid;
+      if (!m.has(k)) m.set(k, { c: x.c, line: x.c.lineById.get(lid), ids: new Set() });
       m.get(k).ids.add(x.id);
     }
-    return [...m.values()].filter(g => g.line).sort((a, b) => COURSES.indexOf(a.c) - COURSES.indexOf(b.c) || (a.c.orderIdx.get(a.line.id) ?? 0) - (b.c.orderIdx.get(b.line.id) ?? 0));
+    return [...m.values()].filter(g => g.line).sort((a, b) => COURSES.indexOf(a.c) - COURSES.indexOf(b.c) || (a.c.ver === 3 ? roadIdx(a.c, a.line.id) - roadIdx(b.c, b.line.id) : (a.c.orderIdx.get(a.line.id) ?? 0) - (b.c.orderIdx.get(b.line.id) ?? 0)));
   }
   // onDone/nextLabel: part of Today's session; the summary then offers "Next" (onDone) and "Stop for today" (back)
   function startReview(items, { label = 'Review', practice = false, back, scope, onDone, nextLabel } = {}) {
@@ -1472,7 +1487,7 @@ const O2 = (() => {
     run(async () => { startReview(items.map(x => ({ ...x })), { label: `Practise · ${l.title}`, practice: true, scope: [c] }); });
   }
   function reviewLine(c, l) {
-    const items = l.mine.filter(s => isDue(srsGet(c, s.id))).map(s => ({ c, id: s.id }));
+    const items = l.mine.filter(s => isDue(srsGet(c, s.id))).map(s => ({ c, id: s.id, line: l.id }));
     startReview(items, { label: `Review · ${l.title}`, scope: [c] });
   }
   function drillDifficult(c) {
@@ -1548,7 +1563,7 @@ const O2 = (() => {
       }).join('')}
       ${others.map(m => `<div class="o2-trow off"><b>${esc(m[0])}</b><span class="o2-tbar"><i style="width:${m[1] / st.n * 100}%"></i></span><span class="small">${pct(m[1] / st.n)}</span><span class="small muted o2-tl">not in the course${gi[m[0]] ? ` · your games: ${gi[m[0]]}×` : ''}</span></div>`).join('')}</div>
       ${st ? `<p class="small muted">Shares: Lichess players rated 1200-1600 (${st.n.toLocaleString()} games).</p>` : '<p class="small muted">Statistics for this position arrive with the weekly update.</p>'}
-      ${thr.length ? `<span class="eyebrow">${leaf ? 'Lines ending here' : 'Lines through this position'}</span><div class="o2-tlines">${thr.slice(0, 8).map(id => { const l = c.lineById.get(id); const i = lineInfo(c, l); return `<div class="o2-tline"><span>${esc(l.title)} <span class="status ${i.state}">${STATE[i.state]}</span></span><span class="controls">${i.learned ? '' : `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(id)}">Learn this line</button>`}<button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(id)}">Study</button></span></div>`; }).join('')}${thr.length > 8 ? `<p class="small muted">and ${thr.length - 8} more</p>` : ''}</div>` : ''}
+      ${thr.length ? `<span class="eyebrow">${leaf ? 'Lines ending here' : 'Lines through this position'}</span><div class="o2-tlines">${thr.slice(0, 8).map(id => { const l = c.lineById.get(id); const i = lineInfo(c, l); return `<div class="o2-tline"><span>${esc(l.title)} <span class="status ${i.state}">${STATE[i.state]}</span></span><span class="controls">${i.learned || l.idea || lockInfo(c, l) ? '' : `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(id)}">Learn this line</button>`}<button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(id)}">Study</button></span></div>`; }).join('')}${thr.length > 8 ? `<p class="small muted">and ${thr.length - 8} more</p>` : ''}</div>` : ''}
     </div>`;
     actions('tree');
     renderChips();
@@ -1602,6 +1617,8 @@ const O2 = (() => {
       case 'next': { const f = P.onDone; P.onDone = null; return f?.(); }
       case 'learn': {
         if (!c || !l) return;
+        if (l.idea) { curCourse = c; return startStudy(c, l); }
+        { const lk = !lineLearned(c, l) && lockInfo(c, l); if (lk) return toast(`🔒 ${esc(lk.text)}`, 4000); }
         $$('.o2-backlog').forEach(x => x.remove());
         const waiting = dueCards().length;
         if (waiting > BACKLOG && b.dataset.force !== '1') {
