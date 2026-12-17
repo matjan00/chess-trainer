@@ -1,0 +1,171 @@
+/* ===== Openings road (o4roadui.js). Uses the app's tokens (--accent, --good, --line, --surface ...) and classes (.card .btn .side-chip .eyebrow .small .muted). Mobile first. ===== */
+.o4, .o4-hgrid, .o4-ideas { --o4-nw: 52px; --o4-rail: 4px; }
+.o4-ic { width: 1em; height: 1em; flex: none; display: inline-block; vertical-align: -0.12em; }
+.o4-empty { text-align: center; }
+
+/* shared bits */
+.o4-bar { height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.o4-bar i { display: block; height: 100%; background: var(--good); border-radius: 4px; min-width: 0; }
+.o4-stopof { font-size: 14px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.o4-stopof b { font: 700 20px/1 var(--display); color: var(--ink); }
+.o4-stopof.big b { font-size: 30px; }
+.o4-due { color: var(--mistake); font-weight: 600; }
+.o4-kind { display: inline-block; font: 600 11px/1 var(--body); letter-spacing: .04em; text-transform: uppercase; padding: 4px 7px; border-radius: 4px; background: var(--surface-2); color: var(--ink-2); }
+.o4-kind.main { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+.o4-kind.punish { background: color-mix(in srgb, var(--blunder) 14%, transparent); color: var(--blunder); }
+
+/* ================= A. home cards */
+.o4-hgrid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.o4-hcard { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
+.o4-hcard.is-open { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.o4-hhead { display: grid; gap: 4px; text-align: left; background: none; border: 0; padding: 4px; margin: -4px; border-radius: 8px; cursor: pointer; color: inherit; font: inherit; min-height: 44px; }
+.o4-hhead:hover .o4-h3 { text-decoration: underline; text-underline-offset: 3px; }
+.o4-hmeta { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.o4-htitle { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.o4-h3 { font: 600 24px/1.1 var(--display); letter-spacing: .01em; }
+.o4-chev { color: var(--ink-3); font-size: 22px; }
+.o4-hsub { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-top: -4px; }
+
+/* mini road: last done, now, next two */
+.o4-mini { list-style: none; margin: 2px 0 0; padding: 0; display: flex; align-items: flex-start; }
+.o4-mn { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 4px; position: relative; min-width: 0; }
+.o4-mn + .o4-mn::before { content: ''; position: absolute; top: 17px; right: 50%; width: 100%; height: var(--o4-rail); background: var(--line); z-index: 0; }
+.o4-mn.done + .o4-mn::before { background: var(--good); }
+.o4-mdot { position: relative; z-index: 1; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--body); background: var(--surface-2); color: var(--ink-3); border: 2px solid var(--surface); }
+.o4-mnum { font-size: 12px; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+.o4-mn.done .o4-mdot { background: var(--good); color: var(--surface); }
+.o4-mn.open .o4-mdot { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 25%, transparent); }
+.o4-mn.soon .o4-mdot { background: var(--surface); color: var(--accent); border: 2px dashed var(--accent); }
+.o4-mn.open .o4-mnum, .o4-mn.soon .o4-mnum { color: var(--accent); font-weight: 700; }
+
+.o4-hact { display: grid; gap: 10px; }
+.o4-now { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.o4-now .o4-ic { margin-top: 3px; }
+.o4-now.wait { color: var(--ink-2); } .o4-now.wait b { color: var(--ink); } .o4-now.wait .o4-ic { color: var(--ink-3); }
+.o4-now.done { color: var(--good); font-weight: 600; }
+.btn.o4-learn { min-height: 48px; font-size: 16px; width: 100%; }
+
+/* ================= B. road */
+.o4 { display: grid; gap: 14px; }
+.o4-top { display: grid; gap: 10px; padding: 14px; }
+.o4-topline { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.o4-sline { margin: 0; display: flex; gap: 8px; align-items: flex-start; font-size: 15px; }
+.o4-sline .o4-ic { margin-top: 3px; color: var(--accent); }
+.o4-sline.done { color: var(--good); font-weight: 600; } .o4-sline.done .o4-ic { color: var(--good); }
+.o4-jump { justify-self: start; min-height: 40px; }
+.o4-rule { border-top: 1px solid var(--line); padding-top: 8px; }
+.o4-rule > summary { cursor: pointer; font-weight: 600; color: var(--accent); min-height: 40px; display: flex; align-items: center; }
+.o4-rule p { margin: 6px 0 0; }
+.o4-steps { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 4px; font-size: 14px; }
+
+.o4-road, .o4-stops { list-style: none; margin: 0; padding: 0; }
+.o4-road { position: relative; }
+.o4-road::before { content: ''; position: absolute; left: calc(var(--o4-nw) / 2 - var(--o4-rail) / 2); top: 8px; bottom: 20px; width: var(--o4-rail); border-radius: 2px; background: var(--line); }
+.o4-branch { position: relative; }
+.o4-branch + .o4-branch, .o4-finish { margin-top: 10px; }
+
+/* branch header = a road sign on the rail */
+.o4-bhead { position: relative; margin-left: var(--o4-nw); display: grid; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.o4-bhead::before { content: ''; position: absolute; left: calc(var(--o4-nw) / -2 - 9px); top: 16px; width: 14px; height: 14px; transform: rotate(45deg); border-radius: 3px; background: var(--surface); border: 2px solid var(--ink-3); }
+.o4-bk { font: 600 11px/1.2 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.o4-bt { font: 600 20px/1.15 var(--display); letter-spacing: .01em; overflow-wrap: anywhere; }
+.o4-bn { color: var(--ink-2); display: flex; gap: 4px; align-items: center; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
+.o4-branch.current > .o4-bhead { border-color: var(--accent); }
+.o4-branch.current > .o4-bhead::before { border-color: var(--accent); background: var(--accent); }
+.o4-branch.current > .o4-bhead .o4-bk { color: var(--accent); }
+.o4-branch.done .o4-bhead::before { border-color: var(--good); background: var(--good); }
+.o4-branch.done .o4-bn { color: var(--good); }
+.o4-branch.future > .o4-bhead { background: transparent; border-style: dashed; }
+.o4-branch.future .o4-bt { color: var(--ink-2); }
+/* a finished branch collapses to one row */
+.o4-bdone > summary { list-style: none; cursor: pointer; grid-template-columns: minmax(0, 1fr) auto; min-height: 48px; }
+.o4-bdone > summary::-webkit-details-marker { display: none; }
+.o4-bdone > summary > :not(.o4-more) { grid-column: 1; }
+.o4-more { grid-column: 2; grid-row: 1 / span 3; align-self: center; display: flex; align-items: center; gap: 2px; color: var(--accent); font-weight: 600; }
+.o4-more .o4-chev { color: inherit; font-size: 18px; transition: transform .15s; }
+.o4-bdone[open] .o4-more .o4-chev { transform: rotate(90deg); }
+.o4-bdone .o4-hide, .o4-bdone[open] .o4-show { display: none; } .o4-bdone[open] .o4-hide { display: inline; }
+.o4-bdone > summary:hover { border-color: var(--ink-3); }
+
+/* stops */
+.o4-stops { padding-top: 6px; }
+.o4-stop { position: relative; display: grid; grid-template-columns: var(--o4-nw) minmax(0, 1fr); align-items: start; padding: 6px 0; }
+.o4-stop.done::before { content: ''; position: absolute; left: calc(var(--o4-nw) / 2 - var(--o4-rail) / 2); top: 0; bottom: -6px; width: var(--o4-rail); background: var(--good); }
+.o4-node { position: relative; z-index: 1; justify-self: center; display: grid; place-items: center; border-radius: 50%; font: 700 14px/1 var(--body); font-variant-numeric: tabular-nums; }
+.o4-body { min-width: 0; }
+.o4-sub { color: var(--ink-3); font-weight: 600; flex: none; margin-left: calc((var(--d, 1) - 1) * 12px); }
+.o4-row1 { display: flex; gap: 8px; align-items: baseline; }
+.o4-num { font: 700 14px var(--body); color: var(--ink-3); font-variant-numeric: tabular-nums; flex: none; }
+.o4-t { font-weight: 600; overflow-wrap: anywhere; }
+.o4-meta { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; margin-top: 4px; color: var(--ink-2); }
+.o4-btns { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.o4-btns .btn { min-height: 40px; min-width: 76px; }
+
+/* done */
+.o4-stop.done.unpassed::before { bottom: auto; height: 24px; }   /* the road past a stop is green only once it was reviewed right */
+.o4-stop.done .o4-node { width: 34px; height: 34px; margin-top: 2px; background: var(--good); color: var(--surface); font-size: 18px; box-shadow: 0 0 0 3px var(--bg); }
+.o4-stop.done .o4-body { padding: 4px 0 6px; }
+.o4-ok { color: var(--good); font-weight: 600; }
+.o4-gate { margin: 8px 0 0; display: flex; gap: 8px; align-items: flex-start; padding: 8px 10px; border-radius: 8px; font-size: 14px; background: color-mix(in srgb, var(--accent) 9%, var(--surface)); border-left: 3px solid var(--accent); color: var(--ink); }
+.o4-gate .o4-ic { color: var(--accent); margin-top: 3px; }
+.o4-gate.big { font-size: 15px; font-weight: 600; }
+
+/* open: the one big step */
+.o4-card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px 14px; display: grid; gap: 4px; }
+.o4-stop.open .o4-node { width: 50px; height: 50px; margin-top: 8px; font-size: 20px; background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 0 3px var(--bg), 0 0 0 7px color-mix(in srgb, var(--accent) 30%, transparent); }
+.o4-stop.open .o4-card { border: 2px solid var(--accent); box-shadow: var(--shadow); }
+.o4-stop.open .o4-t { font: 600 22px/1.15 var(--display); letter-spacing: .01em; }
+.o4-stop.open .o4-num { font-size: 16px; color: var(--accent); }
+.o4-here { justify-self: start; font: 700 11px/1 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); padding: 5px 8px; border-radius: 999px; margin-bottom: 4px; }
+.o4-how { margin: 6px 0 4px; }
+.o4-stop.open .o4-learn { margin-top: 4px; }
+@media (prefers-reduced-motion: no-preference) {
+  .o4-stop.open .o4-node { animation: o4pulse 2.4s ease-in-out infinite; }
+  @keyframes o4pulse { 50% { box-shadow: 0 0 0 3px var(--bg), 0 0 0 11px color-mix(in srgb, var(--accent) 12%, transparent); } }
+}
+
+/* next to open (locked, waiting on a review) */
+.o4-stop.soon .o4-node { width: 44px; height: 44px; margin-top: 8px; font-size: 18px; background: var(--surface); color: var(--accent); border: 2px dashed var(--accent); box-shadow: 0 0 0 3px var(--bg); }
+.o4-stop.soon .o4-card { border: 2px dashed var(--accent); }
+.o4-stop.soon .o4-t { font: 600 20px/1.15 var(--display); }
+.o4-stop.soon .o4-here { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+
+/* locked: compact */
+.o4-stop.locked { padding: 4px 0; }
+.o4-stop.locked .o4-node { width: 28px; height: 28px; margin-top: 2px; font-size: 12px; background: var(--surface-2); color: var(--ink-2); box-shadow: 0 0 0 3px var(--bg); }
+.o4-stop.locked .o4-body { padding-top: 4px; }
+.o4-stop.locked .o4-t { font-weight: 500; color: var(--ink-2); }
+.o4-why { display: flex; gap: 5px; align-items: center; color: var(--ink-3); margin-top: 1px; }
+.o4-why .o4-ic { font-size: 11px; }
+.o4-branch.future .o4-stop.locked .o4-why { display: none; }   /* "Opens after #N" repeats; the branch sign says it once */
+
+/* finish flag */
+.o4-finish { display: grid; grid-template-columns: var(--o4-nw) minmax(0, 1fr); align-items: center; color: var(--ink-3); }
+.o4-finish .o4-node { width: 34px; height: 34px; background: var(--surface-2); color: var(--ink-3); font-size: 16px; box-shadow: 0 0 0 3px var(--bg); }
+.o4-finish.reached { color: var(--good); font-weight: 600; } .o4-finish.reached .o4-node { background: var(--good); color: var(--surface); }
+
+/* ================= C. Ideas tab list */
+.o4-ideas { display: grid; gap: 4px; margin-bottom: 18px; max-width: 760px; }
+.o4-ideas h3 { margin: 2px 0 0; font-size: 22px; }
+.o4-ideas > p { margin: 2px 0 6px; max-width: 70ch; }
+.o4-ilist { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.o4-irow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.o4-ibody { display: grid; gap: 2px; min-width: 0; }
+.o4-irow .btn { min-height: 44px; min-width: 76px; }
+
+/* ================= wider screens */
+@media (min-width: 600px) {
+  .o4-hgrid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  .btn.o4-learn { width: auto; justify-self: start; padding-inline: 22px; }
+}
+@media (min-width: 900px) {
+  .o4, .o4-hgrid, .o4-ideas { --o4-nw: 64px; }
+  .o4 { max-width: 760px; }
+  .o4-top { grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 20px; }
+  .o4-top > .o4-topline, .o4-top > .o4-bar, .o4-top > .o4-rule { grid-column: 1 / -1; }
+  .o4-jump { justify-self: end; }
+  .o4-stop.done .o4-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: center; }
+  .o4-stop.done .o4-body > :not(.o4-btns) { grid-column: 1; }
+  .o4-stop.done .o4-btns { grid-column: 2; grid-row: 1 / span 3; margin-top: 0; justify-content: end; }
+  .o4-stop.open .o4-card { padding: 16px 18px 18px; }
+}

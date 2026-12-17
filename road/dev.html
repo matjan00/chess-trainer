@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O4 road: dev preview</title>
+<!-- Standalone preview of the road UI (openings2/ui/o4roadui.js + o4.css) with fake models from road/fixtures.js.
+     Serve the REPO ROOT (python -m http.server 8800) and open /road/dev.html. The app's real stylesheet is
+     borrowed from ../app.html when it can be fetched; the copy below covers the tokens and classes the road uses. -->
+<style>
+:root {
+  --bg: #e9eeec; --surface: #f8faf9; --surface-2: #dfe6e3; --ink: #16201d; --ink-2: #4a5a55; --ink-3: #5f6f6a; --line: #cdd7d3;
+  --accent: #2b55a8; --accent-ink: #ffffff; --blunder: #c8352f; --mistake: #dd7f14; --inacc: #c9a227; --good: #2f8a57;
+  --shadow: 0 1px 2px rgba(22, 32, 29, .08), 0 4px 16px rgba(22, 32, 29, .06);
+  --display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+}
+:root[data-theme="dark"] {
+  --bg: #111715; --surface: #19211e; --surface-2: #222c28; --ink: #e4ebe8; --ink-2: #a9b8b3; --ink-3: #86958f;
+  --line: #2c3833; --accent: #7fa3ec; --accent-ink: #0d1422; --blunder: #ef6a5f; --mistake: #f0a04a; --inacc: #dcc05a;
+  --good: #5cc28a; --shadow: 0 1px 2px rgba(0,0,0,.4);
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); font-weight: 600; letter-spacing: .01em; line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: 30px; } h3 { font-size: 19px; }
+.muted { color: var(--ink-2); } .small { font-size: 13px; }
+.eyebrow { font: 600 12px/1.25 var(--body); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 7px 12px; border-radius: 7px; cursor: pointer; font-weight: 600; font-size: 14px; }
+.btn:hover { border-color: var(--ink-3); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.side-chip { font: 600 11px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; padding: 5px 8px; border-radius: 4px; border: 1px solid var(--line); white-space: nowrap; }
+.side-chip.white { background: #f7f7f4; color: #222; } .side-chip.black { background: #26302c; color: #eee; border-color: #26302c; }
+/* dev chrome */
+#devbar { position: sticky; top: 0; z-index: 35; background: #222; color: #eee; font: 12px/1.3 system-ui, sans-serif; padding: 6px 10px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#devbar button { font: 12px system-ui; padding: 4px 8px; border-radius: 5px; border: 1px solid #555; background: #333; color: #eee; cursor: pointer; }
+#devbar button[aria-pressed="true"] { background: #ffd166; color: #222; }
+#log { color: #ffd166; }
+main { padding: 16px; max-width: 1100px; margin: 0 auto; }
+main > h2 { margin: 8px 0 14px; }
+</style>
+<link rel="stylesheet" href="../openings2/ui/o4.css">
+</head>
+<body>
+<div id="devbar">
+  <b>O4 road</b>
+  <button data-view="home">Home</button>
+  <button data-view="slav">Fresh (Slav)</button>
+  <button data-view="caro">Mid-way (Caro)</button>
+  <button data-view="jobava">Open ready (Jobava)</button>
+  <button data-view="gate">Waits at new branch</button>
+  <button data-view="ideas">Ideas tab</button>
+  <button id="theme">Dark/light</button>
+  <span id="log"></span>
+</div>
+<main id="view"></main>
+<script src="fixtures.js"></script>
+<script src="../openings2/ui/o4roadui.js"></script>
+<script>
+  const F = window.O4_FIXTURES, U = window.O4RoadUI, view = document.getElementById('view');
+  const titles = { home: 'Openings', slav: 'Slav Defence', caro: 'Caro-Kann Defence', jobava: 'Jobava London', gate: 'Jobava London', ideas: 'Caro-Kann: Ideas' };
+  function show(v) {
+    for (const b of document.querySelectorAll('[data-view]')) b.setAttribute('aria-pressed', b.dataset.view === v);
+    let html = `<h2>${titles[v]}</h2>`;
+    if (v === 'home') html += U.renderRoadHome(F.all);
+    else if (v === 'ideas') html += U.renderIdeaList(F.ideas.caro) + (U.renderIdeaList(F.ideas.jobava) || '<p class="muted small">(Jobava has no idea lines: renderIdeaList returns an empty string.)</p>');
+    else html += U.renderRoad(F[v]);
+    view.innerHTML = html;
+    if (location.hash !== '#' + v) history.replaceState(null, '', location.pathname + location.search + '#' + v);
+    const here = document.getElementById(U.HERE_ID);
+    if (here && v !== 'home' && !new URLSearchParams(location.search).has('top')) here.scrollIntoView({ block: 'center' });
+    else window.scrollTo(0, 0);
+  }
+  document.getElementById('devbar').addEventListener('click', e => {
+    const b = e.target.closest('[data-view]'); if (b) show(b.dataset.view);
+  });
+  document.getElementById('theme').onclick = () => { const r = document.documentElement; r.dataset.theme = r.dataset.theme === 'dark' ? 'light' : 'dark'; };
+  // stand-in for the app's delegated listener: show what a click would do
+  view.addEventListener('click', e => {
+    const a = e.target.closest('[data-act]'); if (!a) return;
+    document.getElementById('log').textContent = `data-act="${a.dataset.act}" c=${a.dataset.c || ''} l=${a.dataset.l || ''}`;
+    if (a.dataset.act === 'course') show(a.dataset.c);
+    if (a.dataset.act === 'road-here') document.getElementById(U.HERE_ID)?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  });
+  if (new URLSearchParams(location.search).get('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+  addEventListener('hashchange', () => show((location.hash || '#home').slice(1)));
+  show((location.hash || '#home').slice(1));
+</script>
+</body>
+</html>
