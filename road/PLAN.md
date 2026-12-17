@@ -52,3 +52,5 @@ roadModel(c) -> {
 
 ## Status
 - 2026-12-17: plan written; R1-R3 started.
+- R1 (07cb79b), R2 (d21eecf), R3 (a6f9dc2) DONE. Integrated on branch agent/road-int (worktree chess-trainer-work/road-int, commits 0616174 + 7f17965): @4 keys, O4Road wired (markPassed after scored review answers, sweepPassed on init/refresh, road order frozen in o2l `<course>@4/_road` on first learn), road home/tab, idea lines in Ideas tab, learn flow. Tests: road_check 153/153, lapse/replay OK, srs_check only the old "forecast: shape" fail, o3_check old lock-rule cases obsolete.
+- R5 running: logic review agent -> road-int/road/reports/review_logic.md; e2e agent (headless Edge) -> road-int/road/reports/e2e.md. Next: fix findings on agent/road-int, re-test, then merge into main locally (build.py full, commit), SUMMARY.md. No push.
