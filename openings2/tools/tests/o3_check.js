@@ -107,6 +107,8 @@ async function drive(lineId) {
 }
 async function driveUntil(lineId, cond, n = 3000) { for (let i = 0; i < n && !cond(); i++) await drive(lineId); return cond(); }
 const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m => [+m[1], m[2]]);
+// the road opens one stop at a time: mark every stop before `id` as learned and passed (sticky p) so `id` is the open stop
+function openTo(id) { for (const s of O2.srs.roadOf(C).stops) { if (s.lineId === id) break; progress.o2l[key(s.lineId)] = { ...(progress.o2l[key(s.lineId)] || { done: 1 }), done: 1, p: '2000-01-01' }; } O2.refresh(); }
 
 (async () => {
   // ---------- 1. namespace
@@ -126,41 +128,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
   ok('streak restarts for v3 (old o2d keys ignored)', (() => { const d = new Date(O2.now()); const y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); progress.o2d[y] = { rev: 5 }; return O2.dayPointKey() === '3:' + y && !!progress.o2d['3:' + y]; })());
   ok('dayPointKey has the prefix', O2.dayPointKey().startsWith('3:'));
 
-  // ---------- 2. unlock rules
-  reset();
-  const lock = id => O2.srs.lockInfo(C, L(id));
-  ok('trunk is always open', !lock('adv-main') && !lock('cl-main') && !lock('exch-main'));
-  ok('branch locked while the parent is not learned', lock('adv-h4')?.kind === 'parent' && /has had its first review/.test(lock('adv-h4').text));
-  learned('adv-main', 1);
-  ok('branch locked while parent is in box 1', lock('adv-h4')?.kind === 'parent');
-  learned('adv-main', 2);
-  ok('branch open when every parent card is in box 2', !lock('adv-h4') && !lock('adv-bd3'));
-  const one = L('adv-main').mine[3]; setBox(one.id, 1);
-  ok('one parent card in box 1 keeps it locked', lock('adv-h4')?.kind === 'parent');
-  setBox(one.id, 2);
-  learned('adv-h4', 1);
-  ok('look-alike twin (learned, box 1) locks its sibling', lock('adv-bd3')?.kind === 'twin' && /is solid — it looks a lot like it/.test(lock('adv-bd3').text) && /Advance: 4\.h4/.test(lock('adv-bd3').text), JSON.stringify(lock('adv-bd3')));
-  learned('adv-h4', 2);
-  ok('twin in box 2 still locks', lock('adv-bd3')?.kind === 'twin');
-  L('adv-main').mine.forEach(x => setBox(x.id, 3)); learned('adv-h4', 3);
-  ok('twin in box 3 opens the sibling', !lock('adv-bd3'));
-  ok('a learned line is never reported as locked', !lock('adv-h4'));
-
-  // ---------- 3. nextLine follows course.learn and skips locked lines
-  reset();
-  ok('learn order starts with the start lines', C.learn[0] === 'adv-main' && C.learn[1] === 'cl-main');
-  ok('nextLine = first of course.learn', O2.srs.nextLine(C).id === 'adv-main');
-  learned('adv-main', 1);
-  ok('next after adv-main = cl-main (its branches are locked)', O2.srs.nextLine(C).id === 'cl-main');
-  learned('cl-main', 1);
-  ok('then the next trunk', O2.srs.nextLine(C).id === 'exch-main');
-  learned('exch-main', 1);
-  ok('all open lines done: locked branches are skipped', O2.srs.nextLine(C) === null, O2.srs.nextLine(C)?.id);
-  learned('adv-main', 2);
-  ok('first unlocked branch in learn order', O2.srs.nextLine(C)?.id === 'adv-bd3', O2.srs.nextLine(C)?.id);
-  learned('cl-main', 2);
-  progress.o2l[key('adv-bd3')] = { done: 1 };
-  ok('locked branches (parent not ready / look-alike not solid) are all skipped', O2.srs.nextLine(C) === null, O2.srs.nextLine(C)?.id);
+  // ---------- 2-3. (old unlock rules + nextLine order removed 2026-12-17: the road has one rule, tested in road_check.js)
 
   // ---------- 4. review Q1 trigger condition
   const trigStep = C.seq['cl-main'].find(s => s.n.trig), plain = C.seq['cl-main'].find(s => s.n.mine && !s.n.trig);
@@ -259,7 +227,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
   reset();
   learned('adv-main', 2);
   { O2.refresh();
-    clickAct('learn', { c: C.id, l: 'adv-h4' });
+    openTo('adv-h4'); clickAct('learn', { c: C.id, l: 'adv-h4' });
     const saw = { start: false, pause: false, q1: false, q2: false, learned: false, boardsAtPause: 0 };
     let guard = 0, waitedForPause = null;
     const rule = C.rulesById.get('h-pawn');
@@ -288,7 +256,7 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
   }
   reset(); errors.length = 0;
   { // trunk learn: Q1 + Q2 at the trigger moves too (cl-main has two)
-    clickAct('learn', { c: C.id, l: 'cl-main' });
+    openTo('cl-main'); clickAct('learn', { c: C.id, l: 'cl-main' });
     let q1 = 0, q2 = 0, learnedLine = false, guard = 0, pause = false;
     const rule = C.rulesById.get('h-pawn');
     while (!learnedLine && guard++ < 6000) {
@@ -313,13 +281,8 @@ const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m
   { O2.show('course', C.id); await tick(3);
     const html = $('#o2-tab').innerHTML;
     ok('course screen renders (no errors)', !errors.length, errors.join(' | '));
-    ok('course screen: trunk marked Main line', /o2-trunk">Main line/.test(html));
-    ok('course screen: branch says "leaves <parent> at <move>"', /leaves Advance: 3\.\.\.Bf5 and \.\.\.c5 at 4\.h4/.test(html), html.match(/leaves[^<]*/g));
-    ok('course screen: locked reason shown', /Opens when Advance: 3\.\.\.Bf5 and \.\.\.c5 has had its first review/.test(html));
-    ok('course screen: locked line has "Learn anyway"', /Learn anyway/.test(html));
-    ok('course screen: branch indented under its parent', /o2-sub/.test(html) && html.indexOf('data-line="adv-main"') < html.indexOf('data-line="adv-h4"'));
-    ok('course screen: Next up marker is on cl-main', /data-line="cl-main"[^>]*>[\s\S]{0,400}?Next up/.test(html) || /next[^"]*"[^>]*data-line="cl-main"/.test(html), '');
-    ok('course screen: mixed chapter shows its line', /data-line="odd-nf3"/.test(html));
+    ok('road: renders stops, locked ones with a reason', /o4-/.test(html) && /Opens (after|when)/.test(html));
+    ok('road: no Learn anyway', !/Learn anyway/.test(html));
     store.set('o2tab.' + C.id, 'ideas'); O2.show('course', C.id); await tick(3);
     const ih = $('#o2-tab').innerHTML;
     ok('Ideas tab: Rule book listed', /Rule book/.test(ih) && (ih.match(/data-rule="/g) || []).length === C.rules.length, (ih.match(/data-rule="/g) || []).length);
