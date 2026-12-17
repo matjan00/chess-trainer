@@ -1,0 +1,160 @@
+== Jobava London (jobava, white) · 38 stops · 18 branches
+  Branch 1: 2...e6 3.Bf4 Bd6: the f4 clamp   [chapter: 2...e6 before ...Nf6]  imp 0.10649
+    # 1 2...e6 3.Bf4 Bd6: the f4 clamp  (main, 11 new moves, 2e6-bd6)
+    # 2   2...e6 3.Bf4 Bb4: the queen to d3  (side, 10 new moves, 2e6-bb4)
+    # 3   2...e6 3.Bf4 Nc6: the bishop pair  (side, 6 new moves, 2e6-nc6)
+  Branch 2: 1...e6 2.Nc3 c5: push past with d5   [chapter: Other first moves]  imp 0.09840
+    # 4 1...e6 2.Nc3 c5: push past with d5  (side, 8 new moves, e6-c5)
+  Branch 3: The Englund Gambit: 1...e5?   [chapter: Other first moves]  imp 0.06380
+    # 5 The Englund Gambit: 1...e5?  (punish, 8 new moves, englund-main)
+  Branch 4: Main line: 4.Nb5 Na6 5.e3 c6   [chapter: The solid 3...e6]  imp 0.05110
+    # 6 Main line: 4.Nb5 Na6 5.e3 c6  (main, 10 new moves, e6-c6)
+    # 7   4...Bd6: take the bishop  (main, 8 new moves, e6-bd6)
+    # 8   The fork: 4...c6??  (punish, 4 new moves, e6-c6x)
+  Branch 5: 3...Nc6?: Nb5 and the e5 gambit   [chapter: The knight to c6: 3...Nc6 or 2...Nc6]  imp 0.04483
+    # 9 3...Nc6?: Nb5 and the e5 gambit  (punish, 4 new moves, nc6-e5)
+  Branch 6: King's Indian: the big-centre attack   [chapter: No pawn on d5: King's Indian and Modern]  imp 0.04457
+    #10 King's Indian: the big-centre attack  (main, 8 new moves, kid-main)
+  Branch 7: The Modern: 1...g6 2.e4 Bg7   [chapter: No pawn on d5: King's Indian and Modern]  imp 0.04410
+    #11 The Modern: 1...g6 2.e4 Bg7  (side, 11 new moves, modern)
+  Branch 8: 3...Bf5 4.e3 e6 5.Bd3 Bxd3 6.cxd3   [chapter: Black develops the bishop: ...Bf5]  imp 0.04301
+    #12 3...Bf5 4.e3 e6 5.Bd3 Bxd3 6.cxd3  (main, 7 new moves, bf5-main)
+    #13   Move-order: 2...Bf5  (side, 7 new moves, 2bf5)
+    #14   5...Bg6: Black keeps the bishop  (side, 6 new moves, bf5-bg6)
+  Branch 9: 1...Nf6 2.Nc3 e6?! 3.Bf4 Bb4   [chapter: 1...Nf6 2.Nc3 e6]  imp 0.03821
+    #15 1...Nf6 2.Nc3 e6?! 3.Bf4 Bb4  (side, 2 new moves, nf6e6-bb4)
+    #16   1...Nf6 2.Nc3 e6 3.Bf4 c5: push to d5  (side, 8 new moves, nf6e6-c5)
+    #17   1...Nf6 2.Nc3 e6 3.Bf4 b6?!: take the centre  (side, 7 new moves, nf6e6-b6)
+  Branch 10: 3...a6 4.e3 Nc6   [chapter: The waiting move 3...a6]  imp 0.03585
+    #18 3...a6 4.e3 Nc6  (side, 8 new moves, a6-nc6)
+    #19   3...a6 4.e3 Bf5 5.Bd3 Bxd3 6.cxd3  (main, 7 new moves, a6-bf5)
+    #20   3...a6 4.e3 e6  (side, 6 new moves, a6-e6)
+  Branch 11: Philidor set-up: 1...d6 2.e4 Nf6 3.Nc3 e5   [chapter: No pawn on d5: Benoni and Philidor]  imp 0.03100
+    #21 Philidor set-up: 1...d6 2.e4 Nf6 3.Nc3 e5  (side, 8 new moves, philidor)
+  Branch 12: The Benoni: 1...c5 2.d5   [chapter: No pawn on d5: Benoni and Philidor]  imp 0.03060
+    #22 The Benoni: 1...c5 2.d5  (side, 8 new moves, benoni)
+  Branch 13: 1...b6: the big centre   [chapter: Other first moves]  imp 0.01940
+    #23 1...b6: the big centre  (side, 9 new moves, b6)
+  Branch 14: The Dutch: 1...f5   [chapter: The Dutch: 1...f5]  imp 0.01690
+    #24 The Dutch: 1...f5  (side, 10 new moves, dutch-main)
+    #25   The Dutch: 3...e6?! 4.e4!  (side, 7 new moves, dutch-e6)
+    #26   The Stonewall Dutch: 1...f5 2.Nc3 d5  (side, 8 new moves, dutch-stonewall)
+  Branch 15: 2...c5: take on d4 with the queen   [chapter: Early 2...c5]  imp 0.01506
+    #27 2...c5: take on d4 with the queen  (side, 7 new moves, 2c5)
+    #28   2...c5 3.Bf4 cxd4 4.Qxd4 Nc6?  (punish, 4 new moves, 2c5-nc6)
+  Branch 16: 3...c6 4.e3 Bf5 5.Bd3 Bxd3 6.Qxd3   [chapter: Caro-Kann style: ...c6 and ...Bf5 or ...Bg4]  imp 0.01466
+    #29 3...c6 4.e3 Bf5 5.Bd3 Bxd3 6.Qxd3  (main, 7 new moves, c6-bf5)
+    #30   3...c6 4.e3 Bg4 5.f3 Bh5?!  (side, 7 new moves, c6-bg4)
+    #31   3...c6 4.e3 Qb6  (side, 5 new moves, c6-qb6)
+  Branch 17: Main line: 4...cxd4 5.exd4 a6   [chapter: Black hits the centre: 3...c5]  imp 0.00999
+    #32 Main line: 4...cxd4 5.exd4 a6  (main, 9 new moves, c5-main)
+    #33   The Nb5 trick: 4...Nc6?  (punish, 5 new moves, c5-nc6)
+    #34   4...e6: the Nb5 jump  (main, 6 new moves, c5-e6)
+    #35   4...a6: take on c5  (side, 8 new moves, c5-a6)
+    #36   6...Bg4: the bishop for the knight  (side, 6 new moves, c5-bg4)
+  Branch 18: 3...g6: Black fianchettoes   [chapter: The fianchetto 3...g6]  imp 0.00780
+    #37 3...g6: Black fianchettoes  (main, 8 new moves, g6-main)
+    #38   3...g6 4.e3 Bg7 5.Nb5 O-O?  (punish, 4 new moves, g6-oo)
+
+== Caro-Kann Defence (caro, black) · 33 stops · 12 branches
+  Branch 1: Exchange: 4.Nf3 Nf6 5.Bd3   [chapter: Exchange Variation: 3.exd5 cxd5]  imp 0.12716
+    # 1 Exchange: 4.Nf3 Nf6 5.Bd3  (main, 11 new moves, ex-nf3)
+    # 2   Exchange: 4.Nf3 Nf6 5.Nc3 Bg4  (main, 10 new moves, ex-nf3-nc3)
+    # 3     Exchange: 4.Nc3 Nf6 5.Bf4  (side, 9 new moves, ex-nc3)
+    # 4     Exchange: 4.Bd3 Nc6 5.c3 Qc7 6.Ne2  (main, 7 new moves, ex-main)
+    # 5       Exchange: 6.h3 Nf6 7.Nf3 g6  (side, 5 new moves, ex-h3)
+  Branch 2: 2.Bc4 d5 3.exd5 cxd5 4.Bb5+   [chapter: Sidelines: Fantasy, 2.Bc4, 2.Qf3, 2.f4, 2.c4 and 2.d3]  imp 0.06100
+    # 6 2.Bc4 d5 3.exd5 cxd5 4.Bb5+  (main, 8 new moves, bc4-bb5)
+    # 7   2.Bc4 d5 3.exd5 cxd5 4.Bb3  (main, 7 new moves, bc4)
+  Branch 3: 2.Nf3 d5 3.e5 Bg4 4.d4 e6 5.Be2   [chapter: 2.Nf3 d5 3.e5: the Advance with Nf3 played]  imp 0.04720
+    # 8 2.Nf3 d5 3.e5 Bg4 4.d4 e6 5.Be2  (main, 8 new moves, nf3-e5)
+    # 9   2.Nf3 d5 3.e5 Bg4 4.d4 e6 5.h3  (main, 8 new moves, nf3-e5-h3)
+  Branch 4: Main line: 6.h4 h6 7.Nf3 Nd7 8.h5   [chapter: Classical: 3.Nc3 (or 3.Nd2) dxe4 4.Nxe4 Bf5]  imp 0.04239
+    #10 Main line: 6.h4 h6 7.Nf3 Nd7 8.h5  (main, 11 new moves, cl-main)
+    #11   5.Bd3?!: take the d4 pawn  (side, 5 new moves, cl-bd3)
+    #12   6.Nf3 Nd7 7.Bd3: no h-pawn attack  (side, 7 new moves, cl-nf3)
+    #13   6.Bc4 e6 7.Nf3: watch e6  (side, 6 new moves, cl-bc4)
+  Branch 5: Two Knights: 3...Bg4 4.h3 Bxf3   [chapter: Two Knights: 2.Nc3 d5 3.Nf3 Bg4]  imp 0.03953
+    #14 Two Knights: 3...Bg4 4.h3 Bxf3  (main, 11 new moves, tk-main)
+    #15   Two Knights: 4.exd5 cxd5 5.d4  (side, 9 new moves, tk-exd5)
+    #16   Two Knights: 4.Be2 e6 5.d4  (side, 9 new moves, tk-be2)
+  Branch 6: 4.Bd3: swap bishops, then ...Qb6-a6   [chapter: Advance Variation: calm set-ups (3.e5 Bf5)]  imp 0.02671
+    #17 4.Bd3: swap bishops, then ...Qb6-a6  (main, 10 new moves, bd3)
+    #18   Short system: 5.Be2 c5 6.O-O  (main, 9 new moves, short-main)
+    #19     4.Nf3 e6 5.Bd3: swap and hit d4  (main, 7 new moves, nf3-bd3)
+    #20     5.c3 c5 6.Be3: the queen to b6  (main, 8 new moves, short-c3)
+    #21     Short system: 6.Be3, the sharp test  (main, 8 new moves, short-be3)
+    #22   4.Nc3 e6 5.Bd3  (side, 9 new moves, nc3-bd3)
+    #23     4.Nc3 e6 5.g4: the sharpest line  (main, 10 new moves, nc3-g4)
+    #24   4.Nd2: the knight goes to b3  (side, 9 new moves, nd2)
+  Branch 7: 2.c4 d5: White swaps twice on d5   [chapter: Sidelines: Fantasy, 2.Bc4, 2.Qf3, 2.f4, 2.c4 and 2.d3]  imp 0.01118
+    #25 2.c4 d5: White swaps twice on d5  (side, 10 new moves, c4-accel)
+  Branch 8: Panov: 4.c4 Nf6 5.Nc3 e6 6.Nf3 Bb4   [chapter: Panov Attack: 4.c4 and the isolated d4 pawn]  imp 0.00981
+    #26 Panov: 4.c4 Nf6 5.Nc3 e6 6.Nf3 Bb4  (main, 8 new moves, panov-main)
+    #27   Panov: 7.Bd3 dxc4  (side, 6 new moves, panov-bd3)
+  Branch 9: Fantasy Variation: 3.f3 e6 4.Nc3 Bb4   [chapter: Sidelines: Fantasy, 2.Bc4, 2.Qf3, 2.f4, 2.c4 and 2.d3]  imp 0.00776
+    #28 Fantasy Variation: 3.f3 e6 4.Nc3 Bb4  (main, 9 new moves, fantasy)
+  Branch 10: 2.Nf3 d5 3.d3: trade queens   [chapter: 2.Nf3 d5: Bb5+, d3 and c3]  imp 0.00723
+    #29 2.Nf3 d5 3.d3: trade queens  (side, 9 new moves, nf3-d3)
+  Branch 11: 2.Qf3?!: the early queen   [chapter: Sidelines: Fantasy, 2.Bc4, 2.Qf3, 2.f4, 2.c4 and 2.d3]  imp 0.00714
+    #30 2.Qf3?!: the early queen  (side, 9 new moves, qf3)
+  Branch 12: 4.g4 Be4!: dodge the pawns   [chapter: Advance Variation: other fourth moves]  imp 0.00493
+    #31 4.g4 Be4!: dodge the pawns  (main, 7 new moves, g4)
+    #32   4.h4 h5!: stop the pawn  (main, 11 new moves, h4)
+    #33   4.c4: White hits d5  (main, 8 new moves, c4)
+
+== Slav Defence (slav, black) · 42 stops · 12 branches
+  Branch 1: London: 2.Bf4 Nf6 3.e3 c5 4.c3 Nc6 5.Nd2   [chapter: London and Jobava: bishop on f4, you play ...c5]  imp 0.04880
+    # 1 London: 2.Bf4 Nf6 3.e3 c5 4.c3 Nc6 5.Nd2  (main, 11 new moves, london-main)
+    # 2   London with Nf3: 2.Nf3 Nf6 3.Bf4 c5  (side, 4 new moves, london-nf3)
+    # 3   Jobava: 2.Nc3 Nf6 3.Bf4 c5  (main, 10 new moves, jobava)
+  Branch 2: English: 1.c4 c6 2.Nc3 d5   [chapter: 1.Nf3, 1.c4 and other first moves: one set-up]  imp 0.02720
+    # 4 English: 1.c4 c6 2.Nc3 d5  (side, 3 new moves, english)
+  Branch 3: King's Indian Attack: 1.Nf3 d5 2.g3   [chapter: 1.Nf3, 1.c4 and other first moves: one set-up]  imp 0.02460
+    # 5 King's Indian Attack: 1.Nf3 d5 2.g3  (main, 9 new moves, kia-g3)
+    # 6   Reti: 1.Nf3 d5 2.c4 c6 3.e3  (main, 7 new moves, reti)
+  Branch 4: 3.Nc3 Nf6 4.Bg5 dxc4 5.e4   [chapter: Early Bg5 or Bf4: take on c4 and hold it]  imp 0.01036
+    # 7 3.Nc3 Nf6 4.Bg5 dxc4 5.e4  (main, 7 new moves, nc3-bg5)
+    # 8   3.Nc3 Nf6 4.Bf4?! dxc4 5.e3  (side, 6 new moves, nc3-bf4)
+    # 9   3.Nc3 Nf6 4.Bg5 dxc4 5.e3  (side, 5 new moves, nc3-bg5-e3)
+  Branch 5: 6.Bf4 a6 7.e3 Bg4   [chapter: Exchange Slav: 3.cxd5 cxd5]  imp 0.01004
+    #10 6.Bf4 a6 7.e3 Bg4  (main, 8 new moves, ex-main)
+    #11   4.Nf3 Nf6 5.Bf4: no Nc3  (side, 7 new moves, ex-quiet)
+    #12   6.Bf4 a6 7.Rc1  (side, 5 new moves, ex-rc1)
+  Branch 6: Colle: 2.Nf3 Nf6 3.e3 Bf5   [chapter: Colle and Stonewall: White keeps the bishop at home]  imp 0.00914
+    #13 Colle: 2.Nf3 Nf6 3.e3 Bf5  (main, 7 new moves, colle)
+    #14   Stonewall: 2.e3 Nf6 3.Bd3 c5 4.c3 Nc6 5.f4  (side, 7 new moves, stonewall)
+  Branch 7: Blackmar-Diemer: 2.e4 dxe4 3.Nc3 Nf6 4.f3   [chapter: Blackmar-Diemer: 2.e4 dxe4]  imp 0.00633
+    #15 Blackmar-Diemer: 2.e4 dxe4 3.Nc3 Nf6 4.f3  (side, 7 new moves, bdg)
+    #16   Blackmar-Diemer: 5.Qxf3? Qxd4  (punish, 4 new moves, bdg-qxf3)
+  Branch 8: 3.Nc3 Nf6 4.e3 a6 5.Nf3 b5 6.b3   [chapter: 3.Nc3: 4.Nf3 is the main line, against 4.e3 play ...a6]  imp 0.00575
+    #17 3.Nc3 Nf6 4.e3 a6 5.Nf3 b5 6.b3  (main, 3 new moves, nc3-a6-b3)
+    #18   Move order: 3.Nc3 Nf6 4.Nf3  (side, 1 new moves, nc3-nf3)
+    #19   3.Nc3 Nf6 4.e3 a6 5.Nf3 b5 6.c5  (side, 5 new moves, nc3-a6-c5)
+  Branch 9: Veresov: 2.Nc3 Nf6 3.Bg5   [chapter: Torre and Veresov: Bg5 against your knight]  imp 0.00291
+    #20 Veresov: 2.Nc3 Nf6 3.Bg5  (side, 6 new moves, veresov)
+    #21   Torre: 2.Nf3 Nf6 3.Bg5 Ne4  (side, 7 new moves, torre)
+  Branch 10: 5.e4 b5 6.a4 b4: hit the e4 pawn   [chapter: White does not play 5.a4: keep the pawn with ...b5]  imp 0.00289
+    #22 5.e4 b5 6.a4 b4: hit the e4 pawn  (main, 8 new moves, e4-a4)
+    #23   5.e4 b5 6.e5: the knight goes to d5  (main, 5 new moves, e4-e5)
+    #24   5.e4 b5 6.a3  (side, 4 new moves, e4-a3)
+    #25   5.e4 b5 6.a4 b4 7.e5?!  (side, 3 new moves, e4-a4-e5)
+    #26   5.e4 b5 6.Be2: White develops  (main, 8 new moves, e4-quiet)
+  Branch 11: 4.e3 Bf5 5.Nc3 e6 6.Nh4: give up the bishop   [chapter: Slow Slav: White plays e3 before Nc3]  imp 0.00210
+    #27 4.e3 Bf5 5.Nc3 e6 6.Nh4: give up the bishop  (main, 6 new moves, slow-nh4)
+    #28   3.e3 Bf5: the bishop first  (side, 3 new moves, e3-bf5)
+    #29   4.e3 Bf5 5.cxd5 cxd5 6.Qb3  (side, 5 new moves, slow-cxd5)
+    #30   4.e3 Bf5 5.Nc3 e6 6.Bd3: swap bishops  (main, 6 new moves, slow-bd3)
+    #31   4.e3 Bf5 5.Nc3 e6 6.Be2  (side, 5 new moves, slow-be2)
+  Branch 12: Main line: 9.Qe2 Bg6 10.Nh4   [chapter: Main line: 4...dxc4 5.a4 Bf5]  imp 0.00137
+    #32 Main line: 9.Qe2 Bg6 10.Nh4  (main, 8 new moves, dutch-main)
+    #33   3.Nf3 Nf6 4.Bg5?!: take on c4 and keep the pawn  (side, 8 new moves, bg5)
+    #34     4.Bg5?! dxc4 5.Bxf6?!: two bishops for you  (side, 6 new moves, bg5-bxf6)
+    #35   4.g3: Catalan style, ...Bg4  (side, 5 new moves, g3)
+    #36   5.e3 b5 6.a4 b4 7.Nb1  (side, 8 new moves, e3-nb1)
+    #37     5.e3 b5 6.a4 b4 7.Ne4?: the lost knight  (punish, 3 new moves, ne4)
+    #38   4.Qc2: the queen guards c4  (side, 6 new moves, qc2)
+    #39   6.Ne5: the knight jump  (main, 7 new moves, krause)
+    #40   6.Nh4: swap on f5  (side, 6 new moves, nh4)
+    #41   The pinned knight: 8.e4? Bxe4  (punish, 3 new moves, pin-e4)
+    #42   9.Nh4: the knight goes for your bishop  (side, 3 new moves, dutch-nh4)
