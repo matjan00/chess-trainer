@@ -1,0 +1,170 @@
+# COURSE endgames2 | Endgames: next level
+sub: Six practical lessons on pawn and rook endings for players between 1400 and 1800.
+why: Essential endgames taught you the basic positions. Here the board has more pawns, as in real games, and you decide which ending to go into. Every position comes from a real game.
+
+## CHAPTER pawns2 | Pawn endings with more pawns | theme=pawnEndgame
+> Three questions decide most pawn endings. Should I trade into it? Whose king gets to the pawns first? Who runs out of safe moves?
+
+### LESSON tradedown | Trade into a won pawn ending
+goal: Know when to swap the last rooks.
+rule: Before you swap the last pieces, count the pawn ending to the end.
+> Swapping rooks can win a game or throw it away. There is no way back, so count first. Look for two things after the swap: a pawn nobody can catch, or a king that reaches the enemy pawns first.
+
+#### EX tradedown-a | 8/8/1R3rkp/p5p1/2p3K1/P6P/1P4P1/8 w - - 7 55 | src=lichess:YBXA3
+> White to move. White has one pawn more, and the white king stands well.
+55. Rxf6+! {With rooks on, Black gets checks and counterplay. Without them, your king walks straight in. [g:b6-f6]} Kxf6 56. Kh5 {The way in: your king attacks the pawn on h6. [r:h6]} Kg7 57. a4 {Black's king is tied to the pawn on h6. You still have quiet pawn moves, and Black runs out of good ones.} Kf6 58. Kxh6 {Now you are two pawns up, and the pawn on g5 is the next target. [r:g5]}
+key: Swap rooks when your king gets to the pawns first.
+
+#### CARD tradedown-1 | 8/pp3pkr/4p1p1/3P2P1/2p5/P5P1/4K3/7R w - - 0 32 | src=lichess:Laf5H
+sol: Rxh7+ Kxh7 d6
+why: After the swap the black king is far away on h7. Your d-pawn runs past the pawn on e6 and nobody can catch it.
+wrong: Rb1 | ((32.Rb1 exd5)) You keep the rooks and lose the pawn that wins the game.
+wrong: Rd1 | ((32.Rd1 Rh2+ 33.Ke3 exd5)) The black rook gets active and your best pawn disappears.
+
+#### CARD tradedown-2 | 8/6k1/4P3/4R3/Pp1p1Pp1/1P1Pr3/2P5/2K5 b - - 2 49 | src=lichess:eHdBe
+sol: Rxe5 fxe5 g3
+why: Without rooks nobody stops your g-pawn. White's king on c1 is too far away.
+wrong: g3 | ((49...g3 50.Rg5+)) Too early: White's rook gives check and gets behind your pawn.
+
+#### CARD tradedown-3 | 8/4p3/1r2R1pp/2k5/6PP/1p2P3/5P2/2K5 w - - 4 34 | src=lichess:dF6d1
+sol: Rxb6 Kxb6 Kb2 Kc5 Kxb3
+why: Without its rook the pawn on b3 has no helper. Your king picks it up, and you have an extra pawn on the right.
+wrong: Rxe7 | ((34.Rxe7 Ra6)) You take a pawn, but the black rook gets active and heads for a2.
+
+### LESSON raid | Whose king eats first?
+goal: Count a race between two kings that hunt pawns.
+rule: Go straight for the pawns that leave you with a passed pawn.
+> Often both kings run into the enemy pawns. Do not guess. Count the moves until each king has eaten, and look at which pawns are left. One wasted step can turn a win into a draw.
+
+#### EX raid-a | 8/6p1/p1p4p/1pP3kP/1P2K1P1/1P6/8/8 w - - 2 41 | src=lichess:H4oZ6
+> White to move. Black's king is about to win pawns on the right.
+41. Ke5! {Do not go back to guard them: after ((41.Kf3 g6)) the game is a draw. Go for the pawn on c6. [g:e5-d6] [r:c6]} Kxg4 42. Kd6 Kxh5 43. Kxc6 {Your c-pawn has a free road now. [g:c6-d5]} g5 44. Kd5 {Your king is close enough to help the c-pawn and to stop the g-pawn: ((44.Kd5 g4 45.Ke4 g3 46.Kf3)).}
+key: Take the shortest path, then check that your king can still get back.
+
+#### CARD raid-1 | 8/5p1p/p4p2/1pk2P2/4K1P1/P6P/1P6/8 b - - 0 41 | src=lichess:uvJNX
+sol: Kc4 b4 Kb3 Kd5 Kxa3
+why: Go for the pawns on the left. White's king eats on the right, but your b-pawn will be the faster one.
+wrong: b4 | ((41...b4 42.Kd3)) White's king comes back in time, and yours never gets in.
+
+#### CARD raid-2 | 8/p2k4/6p1/1p1K2Pp/1P5P/8/8/8 w - - 2 45 | src=lichess:HZcq5
+sol: Kc5 Ke6 Kxb5
+why: The pawn on b5 cannot be saved. Then a7 falls too, and your b-pawn decides.
+wrong: Ke5 | ((45.Ke5 a6)) The other direction is slower. Now b5 is guarded.
+
+#### CARD raid-3 | 8/8/1p3kp1/8/2P1K1pp/1P6/P6P/8 w - - 0 35 | src=lichess:mo1I0
+sol: Kf4 g3 hxg3 h3 Kf3
+why: Your king attacks g4. Black's pawn trick fails, because your king is back in time to catch the h-pawn.
+wrong: c5 | ((35.c5 bxc5 36.Kf4)) You give away a pawn that you need later.
+wrong: a4 | ((35.a4 g5)) Black's pawns now guard each other, and your king cannot win them.
+
+### LESSON spare | No good moves left
+goal: Win by leaving your opponent without a safe move.
+rule: Stop the enemy pawns, keep one spare pawn move, and make your opponent run out of moves.
+> In a pawn ending you may not pass. If every move makes things worse, that is called {gl:zugzwang}. So count spare pawn moves. Stop the enemy pawns where your king can reach them, and keep one quiet move for yourself.
+
+#### EX spare-a | 8/3k2pp/2pP4/1p2K3/1P5P/6P1/8/8 w - - 0 34 | src=lichess:0n7Dn
+> White to move. Black's king must watch your pawn on d6, and your king guards it.
+34. g4! {Now Black has no good pawn move on the right. After ((34.h5 g5)) there would be one. [g:g3-g4]} c5 35. bxc5 b4 36. Kd4 {Black had to break up the pawns on the left. Your king is close enough to stop the b-pawn and win it. [r:b4]}
+key: Before you act, take away the last useful pawn move of your opponent.
+
+#### CARD spare-1 | 8/8/7p/1p2k3/1Pp4P/2P1K3/8/8 b - - 0 44 | src=lichess:1QTqH
+sol: h5 Kf3 Kf5
+why: The push stops the pawn on h4, where your king can win it. White's king must step aside and let you in.
+wrong: Kd5 | ((44...Kd5 45.Kf4)) White's king goes to the right and looks at your last pawn there.
+wrong: Kf5 | ((44...Kf5 45.Kd4)) White's king goes to the left first and takes your pawn on b5.
+
+#### CARD spare-2 | 8/8/5pp1/2k5/p4P1P/P1K5/8/8 b - - 0 55 | src=lichess:08uwv
+sol: f5 Kd3 Kd5
+why: You stop the pawn on f4 and make it a target. Then your king steps in front of White's, and White must let you through.
+wrong: Kd5 | ((55...Kd5 56.Kb4)) White's king goes for your pawn on a4, and the win is gone.
+
+#### CARD spare-3 | 8/8/4p3/4p1p1/4Pk1p/5P1P/6P1/6K1 w - - 0 53 | src=lichess:iR7Gu
+sol: Kf2 g4 hxg4
+why: Black's king has no square left, so Black must give up a pawn. That is the power of one quiet king move.
+wrong: Kf1 | ((53.Kf1 Ke3)) Now Black's king gets out through e3.
+
+#### SET pawns2-set | theme=pawnEndgame | rating=1400-1800 | n=12 | moves=1-3
+
+## CHAPTER rooks2 | Rook endings with more pawns | theme=rookEndgame
+> Rook endings are the most common endings. Three ideas win many of them: pushing passed pawns, checking before you take, and hunting the king.
+
+### LESSON pushers | Passed pawns beat a passive rook
+goal: Push passed pawns with checks and threats.
+rule: Give check or make a threat with every move, so your opponent never has time for a plan.
+> A passed pawn close to queening ties down the enemy rook. The question is who has time. If each of your moves is a check or a big threat, your opponent can only answer. Look for the order of moves that does this.
+
+#### EX pushers-a | 2R5/p3k3/8/2PP4/4K3/2r3p1/8/8 w - - 0 59 | src=lichess:VIo7n
+> White to move. Black's g-pawn is dangerous too, so you have no time for a slow move.
+59. d6+! {Push with check: the g-pawn has to wait. [g:d5-d6]} Ke6 60. Re8+ Kd7 61. Re7+ {The checks keep Black's king busy. It cannot stay near the pawn on d6.} Kc6 62. Rc7+ Kb5 63. d7 {Your pawn queens first. [g:d7-d8]}
+key: When both sides have a passed pawn, checks win the race.
+
+#### CARD pushers-1 | 1k6/7R/P6P/3p4/1p5r/1K6/8/8 w - - 1 50 | src=lichess:YPI1g
+sol: Rb7+ Ka8 h7
+why: The check brings your rook to the b-file with time to spare. From b7 it guards your pawn on h7 along the seventh rank.
+wrong: Ka4 | ((50.Ka4 Ka8)) Too slow. Now the move to b7 is no longer a check.
+wrong: a7+ | ((50.a7+ Ka8)) Black's king sits safely in front of the pawn, and your rook still blocks the h-pawn.
+
+#### CARD pushers-2 | 4r3/8/3P1kp1/2RK3p/p6P/8/8/8 w - - 7 47 | src=lichess:P6w9Y
+sol: d7 Rd8 Kd6
+why: The pawn on d7 ties the black rook to d8. Your king comes to help, and that rook cannot leave safely.
+wrong: Rc1 | ((47.Rc1 Re2)) The black rook gets out and becomes active.
+wrong: Rc2 | ((47.Rc2 g5)) Too slow: Black uses the time to push on the right.
+
+#### CARD pushers-3 | 8/2k2p2/1R3P2/K1P4P/p3P3/6P1/1r6/8 b - - 2 49 | src=lichess:t68mB
+sol: a3
+why: You may leave the rook on b2 hanging. If White takes it, your a-pawn takes back on b2 and nothing stops it.
+wrong: Rc2 | ((49...Rc2 50.Kxa4)) The rook is safe, but White takes your best pawn.
+wrong: Rg2 | ((49...Rg2 50.Kxa4)) The rook is safe, but your best pawn is gone.
+
+### LESSON checkfirst | Check first, then take
+goal: Use a check to win a rook or a pawn.
+rule: Before you take anything, look for a check that improves your rook first.
+> Rooks are at their best when they attack the king and something behind it. That is called a {gl:skewer}. So before you grab a pawn or run with one, look at every rook check. The right one wins material by force.
+
+#### EX checkfirst-a | 8/8/3R4/p2p3P/P2Ppk2/6r1/4K3/8 w - - 0 52 | src=lichess:V0yKD
+> White to move. The natural move ((52.Rxd5 Rg2+)) only draws.
+52. Rf6+! {Check first. The king must choose a square. [g:d6-f6]} Kg5 53. Rg6+ {Your h-pawn guards the rook. The king and the rook on g3 stand on one line. [g:h5-g6] [r:g3]} Kxh5 54. Rxg3 {You have a rook, and Black has only pawns.}
+key: Two checks in a row can move a king onto the same line as its rook.
+
+#### CARD checkfirst-1 | r1kr4/5R2/p6p/3R4/8/8/PpP5/1K6 w - - 4 38 | src=lichess:Pletc
+sol: Rxd8+ Kxd8 Rf8+ Kc7 Rxa8
+why: You swap one pair of rooks to pull the king to d8. Then the check on f8 wins the rook behind it.
+wrong: Rc5+ | ((38.Rc5+ Kb8)) The king steps towards its rook, and the trick is gone.
+
+#### CARD checkfirst-2 | 8/1kr5/3R4/4P3/p7/8/1p3PPP/1R4K1 b - - 1 44 | src=lichess:EfddO
+sol: Rc1+ Rd1 Rxd1+ Rxd1 a3
+why: The check swaps one pair of rooks. White's last rook cannot stop two pawns so close to queening.
+wrong: a3 | ((44...a3 45.Rdd1)) Now both white rooks guard the first rank, and your pawns are stuck.
+
+#### CARD checkfirst-3 | 8/5p1p/2p3p1/p2kPP2/P3R1P1/5K1P/r7/8 b - - 0 36 | src=lichess:yOex7
+sol: Ra3+ Kf4 g5+ Kxg5 Kxe4
+why: Only White's king guards the rook on e4. Two checks pull the king away, and then your own king takes the rook.
+wrong: Rb2 | ((36...Rb2 37.e6)) You give White time to push the e-pawn.
+wrong: gxf5 | ((36...gxf5 37.gxf5)) You win nothing, because the rook on e4 is still guarded.
+
+### LESSON hunt | Hunt the king
+goal: See checkmate even when few pieces are left.
+rule: When the enemy king stands on the edge, look for mate before you count pawns.
+> Many players stop looking for checkmate in the ending. But a king on the edge of the board can be caught by one rook and a king. Whenever the enemy king stands on the edge, take ten seconds and look for a net.
+
+#### EX hunt-a | 7k/p1R5/1p5p/2p2KpP/r7/8/8/8 w - - 2 41 | src=lichess:H48aa
+> White to move. Black has five pawns against one, but Black's king is in the corner.
+41. Kg6! {Your king takes every square around the black king. The threat is mate on c8. [g:f5-g6] [r:h8]} Rf4 42. Rc8+ Rf8 43. Rxf8# {The extra pawns never mattered.}
+key: Your king helps to give mate: put it right in front of the enemy king.
+
+#### CARD hunt-1 | 1k6/1P1R3p/2K5/8/2p2p2/2P5/1r6/8 w - - 1 42 | src=lichess:RM3yS
+sol: Rd8+ Ka7 Ra8
+why: The king has only one square after the check. Your pawn on b7 guards the rook on a8, and it is mate.
+wrong: Rxh7 | ((42.Rxh7 Ka7)) A pawn is not worth it when there is a mate on the board.
+
+#### CARD hunt-2 | 5r1r/pp6/1k6/1P6/P1PR2R1/6p1/6P1/6K1 b - - 1 32 | src=lichess:XsSbD
+sol: Rh1+ Kxh1 Rf1
+why: Your pawn on g3 takes away the king's escape squares. You give one rook to pull the king into the corner, and the other gives mate.
+wrong: Rhg8 | ((32...Rhg8 33.Rde4)) Guarding the pawn is not needed. It has done its job already.
+
+#### CARD hunt-3 | 8/8/1R3pp1/4pkp1/2r5/6PP/5PK1/8 w - - 4 43 | src=lichess:hbCnr
+sol: g4+ Ke4 Rxf6 Rc8 Rxg6
+why: The check drives the king forward, away from its pawns. Then your rook takes on f6 and g6.
+wrong: f3 | ((43.f3 Rc2+)) The black rook wakes up with check and the chance is gone.
+
+#### SET rooks2-set | theme=rookEndgame | rating=1400-1800 | n=12 | moves=1-3

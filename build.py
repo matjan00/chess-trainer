@@ -91,6 +91,22 @@ def inline_w2(html):
     return html
 
 
+P2_UI = ROOT / "path2" / "ui"
+
+
+def inline_p2(html):
+    """The Path tab (path2/ui) at three placeholders, like Openings and Train:
+    p2.css at /*P2_CSS*/, p2.html at <!--P2_HTML-->, p2.js at /*P2_JS*/ (inside the module script)."""
+    parts = {"/*P2_CSS*/": (P2_UI / "p2.css").read_text(encoding="utf-8"),
+             "<!--P2_HTML-->": (P2_UI / "p2.html").read_text(encoding="utf-8"),
+             "/*P2_JS*/": (P2_UI / "p2.js").read_text(encoding="utf-8")}
+    for k, v in parts.items():
+        assert html.count(k) == 1, f"app.html must contain {k} exactly once"
+        assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
+        html = html.replace(k, v)
+    return html
+
+
 # data files the page fetches (besides analysis.json, which is slimmed below); a missing optional file is skipped
 # (the page hides that part). train2.json: Train courses (train2/tools/compile_train2.py); puzzles2.json: verified
 # puzzle pool (build_puzzles2.py); mine2.json: cards from your own games (build_mine2.py, nightly).
@@ -114,6 +130,7 @@ def main():
     html = inline_s2(html)
     html = inline_g2(html)
     html = inline_w2(html)
+    html = inline_p2(html)
     notes = ROOT / "notes.html"
     if notes.exists():
         html = html.replace("<!--NOTES-->", notes.read_text(encoding="utf-8"))

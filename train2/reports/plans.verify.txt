@@ -1,0 +1,2 @@
+Train 2 verification: course plans (Make a plan)
+6 lessons, 24 items; 0 FAIL, 0 WARN; 0.0 s, 0 engine searches, 0 tablebase probes

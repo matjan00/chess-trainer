@@ -9,7 +9,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>Janczu Chess Trainer</title>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}img{max-width:100%}</style>
-<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 137;</script>
+<script>window.CHESS_SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}; window.CHESS_LOCAL_ENGINE = "vendor/"; window.CHESS_APP_VERSION = 138;</script>
 </head>
 <body>
 
@@ -1614,6 +1614,72 @@ details.s2-more { margin-top: 12px; }
 .w2-keyrow input { flex: 1; min-width: 0; font: inherit; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); }
 .w2-pcard .btn[aria-pressed="true"] { background: color-mix(in srgb, var(--good) 16%, var(--surface)); border-color: var(--good); }
 
+/* ===== Path (p2.js). Uses the app's tokens (--accent, --line, ...) and classes (.card .btn .eyebrow .progress .linkbtn). ===== */
+.p2-lead { margin: 6px 0 16px; }
+.p2-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.p2-grid > div { display: grid; gap: 14px; align-content: start; min-width: 0; }
+@media (min-width: 900px) { .p2-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .p2-wide { grid-column: 1 / -1; } }
+@media (max-width: 899px) { .p2-grid > div:first-child { display: contents; } .p2-grid > div:first-child > section:nth-child(2) { order: 1; } }
+.p2 .card h3 { font-size: 21px; margin: 0; }
+.p2 h4 { font: 600 14px var(--body); margin: 14px 0 8px; color: var(--ink-2); }
+.p2-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.p2-head { display: flex; justify-content: space-between; align-items: baseline; gap: 4px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.p2-tick { flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--accent-ink); }
+.p2-tick.on { background: var(--good); border-color: var(--good); }
+.p2-list, .p2-week, .p2-less { list-style: none; margin: 0; padding: 0; }
+.p2-task { position: relative; display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.p2-task .btn { flex: none; min-height: 44px; min-width: 72px; }
+.p2-tx { position: relative; flex: 1 1 auto; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; justify-items: start; }
+.p2-tx b { font-weight: 600; }
+.p2-man { padding-top: 10px; }
+.p2-check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.p2-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--good); }
+.p2-ok { color: var(--good); font-weight: 600; }
+.p2-note { margin: 8px 0 0; padding: 8px 12px; border-radius: 8px; background: var(--surface-2); }
+.p2-count { display: grid; grid-template-columns: auto 1fr; gap: 6px 8px; align-items: baseline; }
+.p2-count b { font: 600 22px/1.1 var(--display); }
+.p2-bar { grid-column: 1 / -1; display: block; }
+.p2-week { margin: 12px 0; }
+.p2-week li { display: grid; grid-template-columns: 34px 22px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 8px; border-radius: 8px; }
+.p2-week li.today { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.p2-day { font-weight: 600; color: var(--ink-2); }
+.p2-week li.today .p2-day { color: var(--accent); }
+.p2-go { text-align: left; min-height: 28px; padding: 2px 0; font-weight: 600; }
+.p2-mks { display: flex; flex-wrap: wrap; gap: 0 12px; font-size: 13px; color: var(--ink-2); }
+.p2-mk { position: relative; }
+.p2-mk.on { color: var(--good); font-weight: 600; }
+.p2-foot { margin: 12px 0 0; }
+.p2-next { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); margin-bottom: 8px; }
+.p2-next > div { min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.p2-next .btn { flex: none; min-height: 44px; }
+.p2-blocks { display: grid; gap: 8px; margin-top: 14px; }
+.p2-block { border: 1px solid var(--line); border-radius: 8px; }
+.p2-block.cur { border-color: var(--accent); }
+.p2-block > summary { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 10px 12px; min-height: 52px; cursor: pointer; list-style: none; }
+.p2-block > summary::-webkit-details-marker { display: none; }
+.p2-no { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; background: var(--surface-2); color: var(--ink-2); }
+.p2-block.cur .p2-no { background: var(--accent); color: var(--accent-ink); }
+.p2-bt { display: grid; }
+.p2-bbody { padding: 0 12px 14px; }
+.p2-bbody > p { margin: 0; }
+.p2-part { margin-bottom: 14px; }
+.p2-part p { margin: 6px 0 0; }
+.p2-prow { display: flex; justify-content: space-between; gap: 2px 12px; flex-wrap: wrap; margin-bottom: 6px; }
+.p2-part summary { cursor: pointer; min-height: 32px; padding: 6px 0; font-size: 14px; color: var(--accent); }
+.p2-less { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr)); gap: 2px 12px; }
+.p2-less button { position: relative; display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer; }
+.p2-less button:hover { background: var(--surface-2); }
+.p2-less button > span:nth-child(2) { position: relative; flex: 1; min-width: 0; }
+.p2-less .next button { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.p2-less em { font: 600 12px var(--body); color: var(--accent); }
+.p2-checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 8px; }
+.p2-m { display: grid; gap: 3px; align-content: start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+.p2-m > b { font: 600 26px/1.1 var(--display); }
+.p2-m.ok > b { color: var(--good); }
+.p2-mn { font-weight: 600; font-size: 14px; }
+/* seven tabs on a small phone */
+@media (max-width: 420px) { #nav { padding-inline: 2px; } #nav button { min-width: 0; font-size: 11px; letter-spacing: -.01em; } }
+
 </style>
 
 <header class="top">
@@ -1624,6 +1690,7 @@ details.s2-more { margin-top: 12px; }
 </header>
 <nav id="nav" aria-label="Sections">
   <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.2 2.2 4.8-4.7"/></svg>Today</button>
+  <button data-tab="path"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg>Path</button>
   <button data-tab="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 7.75h4.25V3.5M12 12h4.25v4.25H12zM16.25 3.5v4.25h4.25M3.5 16.25h4.25v4.25" fill="currentColor" stroke="none" opacity=".35"/></svg>Games</button>
   <button data-tab="openings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>Openings</button>
   <button data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg>Train</button>
@@ -1680,6 +1747,13 @@ details.s2-more { margin-top: 12px; }
     <div class="card resume" id="today-extra" hidden></div>
     <div class="card today-watch" id="today-watch" hidden></div>
     <div class="card day-sum" id="today-sum" hidden></div>
+  </section>
+
+  <!-- PATH: the 2027 route (path2/ui, inlined by build.py) -->
+  <section class="view" id="view-path" hidden>
+<!-- Path tab (inlined into #view-path by build.py at the P2_HTML placeholder); filled by P2.init() in p2.js -->
+<div id="p2" class="p2"></div>
+
   </section>
 
   <!-- WATCH -->
@@ -2797,7 +2871,7 @@ const O2 = (() => {
     else if (result === 'hint') { lv = Math.max(1, lv); st++; due = t + pickDays(t, lv) * DAY; }
     else { lv = Math.max(1, lv - 2); w++; st = 0; due = t + lapseDay(t) * DAY; }   // softer mistakes: two boxes down, back tomorrow (or the next day with room)
     loadAdd(due, 1);
-    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b, a: t });   // a = answer time (record() re-stamps t)
+    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b, a: t, ...(s.fx ? { fx: 1 } : {}) });   // a = answer time (record() re-stamps t)
     dayAdd({ rev: 1, wrong: result === 'wrong' ? 1 : 0, ms: spent() });
     return { lv, prevLv, due, result };
   }
@@ -2816,6 +2890,24 @@ const O2 = (() => {
     if (LOAD) for (const id of ids) { const o = srsGet(c, id); if (o) loadAdd(o.due, -1); loadAdd(due1, 1); }
     for (const id of ids) put('o2c', ckey(c, id), { lv: 1, due: due1, n: 0, w: 0, s: 0 });
     dayAdd({ new: ids.length, ms: spent() });
+  }
+  /** "Fix it" finished (Your games): the course move of that position joins the daily reviews. ids = the course moves there, playedAt = when the game was
+      played (ms). A move no line has taught yet starts as a new card, marked fx (its line still teaches it later, see startLearn). A move you already
+      review comes back tomorrow at the latest; if the game came after your last answer it counts as forgotten: two boxes down, like a missed review.
+      Returns the due time, or null when the position has no review card ("know the idea" lines). */
+  function srsFix(c, ids, playedAt = 0) {
+    const id = ids.find(x => srsGet(c, x) && c.cardById.has(x)) || ids.find(x => c.cardById.has(x));
+    if (!id) return null;
+    const t = now(), d0 = new Date(t), tmrw = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1, d0.getHours(), d0.getMinutes(), d0.getSeconds()).getTime();
+    const s = srsGet(c, id);
+    let v;
+    if (!s) v = { lv: 1, due: tmrw, n: 0, w: 0, s: 0, fx: 1 };
+    else {
+      const last = s.a ?? s.t ?? 0, forgot = playedAt > last;
+      v = { ...s, a: last, due: Math.min(s.due, forgot ? t + lapseDay(t) * DAY : tmrw), ...(forgot ? { lv: Math.max(1, (s.lv || 1) - 2), s: 0 } : {}) };
+    }
+    put('o2c', ckey(c, id), v); loadReset();
+    return v.due;
   }
   const lineLearned = (c, l) => !!H.progress.o2l[ckey(c, l.id)];
   function lineInfo(c, l) {
@@ -3625,7 +3717,8 @@ const O2 = (() => {
       const chk = begin(c, 'learn', () => show('course', c.id));
       P.ctxLine = l.id;
       const seq = c.seq[l.id], idx = c.orderIdx.get(l.id) ?? 0;
-      let fresh = new Set(l.mine.filter(s => !srsGet(c, s.id)).map(s => s.id));
+      // moves that only came in through "Fix it" (fx) are still taught here, with the rest of the line
+      let fresh = new Set(l.mine.filter(s => { const k = srsGet(c, s.id); return !k || (k.fx && !lineLearned(c, l)); }).map(s => s.id));
       const relearn = !fresh.size;
       if (relearn) fresh = new Set(l.mine.map(s => s.id));
       const label = `Learn · Stop #${roadNum(c, l) || idx + 1} of ${roadOf(c).total}`;
@@ -3978,9 +4071,10 @@ const O2 = (() => {
         await wait(700); chk();
       }
       const res = { asked, wrong };
-      try { o.onDone?.(res); } catch (e) { console.warn(e); }
+      let note = '';   // onDone may return a line of text for the last card
+      try { note = o.onDone?.(res); } catch (e) { console.warn(e); }
       actions('none');
-      fb(`<span class="eyebrow">Done</span><h3>${wrong ? `${asked - wrong} of ${asked} first try` : 'Solved'}</h3><div class="controls"><button class="btn primary" data-act="back">Back</button></div>`, wrong ? '' : 'right');
+      fb(`<span class="eyebrow">Done</span><h3>${wrong ? `${asked - wrong} of ${asked} first try` : 'Solved'}</h3>${typeof note === 'string' && note ? `<p>${esc(note)}</p>` : ''}<div class="controls"><button class="btn primary" data-act="back">Back</button></div>`, wrong ? '' : 'right');
       resolve(res);
     }));
   }
@@ -4164,7 +4258,7 @@ const O2 = (() => {
     addHomeBlock(fn) { homeBlocks.push(fn); if (screen === 'home' && ROOT) renderHome(); },
     squareAt, tapSquare, playScript, openTree, startLearn, startStudy, reviewCourse,
     forecast, intervalText, dayPointKey: o2dKey, reviewedSince, hasProgress,
-    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
+    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, fix: srsFix, whenText, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
     rich, toast,
     get hooks() { return H; },
   };
@@ -4266,6 +4360,8 @@ const O2 = (() => {
         if (!kids) continue;                       // outside the course (may transpose back later)
         const nx = pg.steps[i + 1];
         const sans = [...new Set(kids.map(id => c.nodes[id].san))];
+        // the opponent only changed the move order: the game comes back to a course position later, so it has not left yet
+        if (!s.mine && pg.steps.slice(i + 1, i + 7).some(q => afterKeys(c).has(q.after))) continue;
         const fine = s.mine && kids.some(id => (c.nodes[id].alts || []).some(a => norm(a.san) === norm(s.san)));
         dev = { i, ply: i + 1, by: s.mine ? 'me' : 'opp', san: s.san, key: s.key, fen: s.fen, kids, courseSans: sans, fine, loss: s.loss, next: nx?.san, nextBest: nx?.best };
         state = 'dev'; break;
@@ -4352,7 +4448,7 @@ const O2 = (() => {
       <div class="card o2s-sum"><p><b>${ent} of your ${an.total}</b> ${col} games started in this course. On average you stay in the course for <b>${avg.toFixed(1)} moves</b>.
         ${nLeft ? `You left it with a move that is not in the course in <b>${nLeft}</b> of them.` : 'You always followed the course when it was your move.'}</p></div>
       <h3 class="o2s-h">Where you leave the course</h3>
-      ${left.length || fine.length ? `<p class="small muted">Positions where your move was not the course move. "Fix it" replays your game up to there and you play the course move.</p>
+      ${left.length || fine.length ? `<p class="small muted">Positions where your move was not the course move. "Fix it" replays your game up to there and you play the course move. After that it comes back in your daily reviews.</p>
         <div class="o2s-list">${left.slice(0, sh.dev).map(devRow).join('') || '<p class="muted small">Nothing here: every time you left the course, your move was a fine alternative.</p>'}</div>
         ${left.length > sh.dev ? `<button class="btn" data-s="more" data-w="dev">Show ${left.length - sh.dev} more</button>` : ''}
         ${fine.length ? `<details class="o2s-fine"><summary>${plural(fine.length, 'position')} where your move was fine (not counted as a mistake)</summary><div class="o2s-list">${fine.map(devRow).join('')}</div></details>` : ''}`
@@ -4406,7 +4502,12 @@ const O2 = (() => {
       fen: from ? steps[from].fen : null, startPly: from, back: () => O2.show('course', c.id),
       intro: `Your game against ${g0.opp || 'an opponent'}${from ? ` (from move ${Math.ceil((from + 1) / 2)})` : ''}. The moves are replayed; then it is your turn where you left the course.`,
       moves,
-      onDone: r => { H().record('o2g', `${c.id}/${x.pg.id}`, { ok: 1, w: r.wrong ? 1 : 0 }); H().onChange?.(); } });
+      onDone: r => {
+        H().record('o2g', `${c.id}/${x.pg.id}`, { ok: 1, w: r.wrong ? 1 : 0 });
+        const last = Math.max(...g.games.map(y => y.pg.end * 1000)), due = O2.srs.fix(c, d.kids, last);   // the newest game that left here
+        H().onChange?.();
+        return due ? `This move is now in your daily reviews. It comes back ${O2.srs.whenText(due)}.` : '';
+      } });
   }
 
   /* ================================================================ F. Statistics */
@@ -4711,12 +4812,15 @@ const T2 = (() => {
   // Think first (Safe or blunder? / Punish it or not? / What is the threat?) is no longer part of any daily list or review
   // (user 2026-11-26): its lesson cards and the threat cards are paused, the course stays openable in Train
   const dailyOk = id => !id.startsWith('ls/think.') && !id.startsWith('mine/thr/');
-  const COURSE_ORDER = ['tactics', 'think', 'convert', 'endgames'];
+  const COURSE_ORDER = ['tactics', 'think', 'convert', 'endgames', 'plans', 'endgames2'];
+  const NEXT_LEVEL = ['plans', 'endgames2'];   // the lesson of the day offers these only after the basic courses are finished
   const COURSE_INFO = {
     tactics: { title: 'Tactics ABC', sub: '15 motifs: learn, practise, review', w: 3 },
     think: { title: 'Think first', sub: 'Safe or blunder? Punish it or not? What is the threat?', w: 2 },
     convert: { title: 'Win the won game', sub: 'Turn winning positions into wins', w: 3 },
     endgames: { title: 'Essential endgames', sub: 'The endings every player must know', w: 2 },
+    plans: { title: 'Make a plan', sub: 'What to do when there is no tactic', w: 2 },
+    endgames2: { title: 'Endgames: next level', sub: 'Pawn and rook endings with more pawns', w: 2 },
   };
   const H = {
     Chessground: null, record: null, progress: null,
@@ -5282,7 +5386,8 @@ const T2 = (() => {
     if (!cs.length) return unconverted.length ? { kind: 'playout', play: unconverted[0] } : null;
     if (days < 7) for (const id of ['convert', 'tactics', 'endgames']) { const c = cs.find(x => x.id === id); if (c && (lstate(c, c.lessons[c.order[0]])?.st || 0) < 2) return { kind: 'lesson', c, l: c.lessons[c.order[0]] }; }
     const score = c => { const i = courseInfo(c); return (i.lessons ? i.finished / i.lessons : 1) / c.w; };
-    const c = cs.slice().sort((a, b) => score(a) - score(b))[0];
+    const basic = cs.filter(c => !NEXT_LEVEL.includes(c.id));
+    const c = (basic.length ? basic : cs).slice().sort((a, b) => score(a) - score(b))[0];
     return { kind: 'lesson', c, l: nextLesson(c) };
   }
   /* daily blocks (user 2026-11-26): Your mistakes (own-game cards) · Puzzles (missed ones back + new) · Lesson reviews; done-state from today's totals.
@@ -8130,6 +8235,314 @@ const W2 = (() => {
 })();
 
 
+/* ---------- the Path tab (P2): plain script inlined here by build.py (p2.js) ---------- */
+/* Path tab (P2): the 2027 route to 1800 as to-do lists. Plain script inlined by build.py at the P2_JS placeholder.
+   Sections: Today · This week · The route (four blocks) · Monthly check.
+   Ticks come from progress the other tabs already record; only what the app cannot see is ticked by hand:
+     progress.p2['<Monday yyyy-mm-dd>/<item>'] = { d: 1|0 }   item: 'sun' (caught up or played a 15+10 game), 'g1'..'g7' (played a rapid game that day, 1 = Monday)
+   Clock: P2 uses O2.now(), so ?o2now= / ct.o2now time travel works here too.
+   Hooks: { O2, T2, G2, games, record, progress, show(view) }. Tests: path2/tools/tests/path_check.js (P2.pure). */
+const P2 = (() => {
+  'use strict';
+  const KINDS = ['p2'];
+  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  const pct = x => Math.round(x * 100) + '%';
+  const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const GAME_GOAL = 7;                                  // one rapid game a day; a second one is a bonus
+
+  /* ---------------------------------------------------------------- the route (doc "Road to 1800 rapid", 27 Dec 2026)
+     lessons: Train course ids (first: only the first n lessons); lines: opening course ids with road stops 1..upto (no upto = as far as you get);
+     week: what the second 15 minutes are, Monday to Sunday. */
+  const WEEK = ['line', 'lost', 'lesson', 'line', 'lost', 'lesson', 'sun'];
+  const BLOCKS = [
+    { id: 1, when: 'January to March', rating: 1575, why: 'Fast mistakes and lost wins cost you the most.', week: WEEK,
+      lessons: [{ c: 'think', title: 'Think first' }, { c: 'convert', title: 'Win the won game' }, { c: 'tactics', title: 'Tactics ABC', first: 13 }], lines: [{ c: 'caro', title: 'Caro-Kann', upto: 25 }] },
+    { id: 2, when: 'April to June', rating: 1650, why: 'Endgames help you finish the games you are winning.', week: WEEK,
+      lessons: [{ c: 'endgames', title: 'Essential endgames' }], lines: [{ c: 'slav', title: 'Slav', upto: 16 }, { c: 'jobava', title: 'Jobava London' }] },
+    { id: 3, when: 'July to September', rating: 1725, why: 'You need plans once the opening ends.', week: ['line', 'lost', 'lesson', 'lesson', 'lost', 'lesson', 'sun'],
+      lessons: [{ c: 'plans', title: 'Make a plan', topics: 'The Amateur’s Mind' }], lines: [{ c: 'jobava', title: 'Jobava London' }] },
+    { id: 4, when: 'October to December', rating: 1800, why: 'More of your time goes to games and review.', week: ['game', 'lost', 'lesson', 'game', 'lost', 'lesson', 'sun'],
+      lessons: [{ c: 'endgames2', title: 'Endgames: next level', topics: 'Silman’s Complete Endgame Course' }], lines: [] },
+  ];
+  const KIND_NAME = { line: 'Learn one new opening line', lost: 'Review a lost game', game: 'Review one of your games', lesson: 'Do the next lesson', sun: 'Catch up, or play one 15+10 game' };
+
+  /* ---------------------------------------------------------------- dates (local calendar days; day arithmetic through Date, so DST is safe) */
+  const dayKey = t => { const d = new Date(t); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const keyTime = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  const wday = t => (new Date(t).getDay() + 6) % 7;     // 0 = Monday
+  /** the seven days of t's week, Monday first: [{ k, t0, t1 }] (t1 = the next midnight) */
+  function weekDays(t) {
+    const d = new Date(t), y = d.getFullYear(), m = d.getMonth(), mo = d.getDate() - wday(t);
+    return Array.from({ length: 7 }, (_, i) => { const t0 = new Date(y, m, mo + i).getTime(); return { k: dayKey(t0), t0, t1: new Date(y, m, mo + i + 1).getTime() }; });
+  }
+  /** the route block of a date: the quarter in 2027; before 2027 block 1, after it block 4 */
+  function blockOf(t) {
+    const d = new Date(t), y = d.getFullYear();
+    return BLOCKS[y < 2027 ? 0 : y > 2027 ? 3 : Math.floor(d.getMonth() / 3)];
+  }
+  const firstSunday = t => { const d = new Date(t); return d.getDay() === 0 && d.getDate() <= 7; };
+
+  /* ---------------------------------------------------------------- ticks
+     slots: ['line', 'lost', ...] Monday to Sunday; events: [{ kind, i }] = something done on weekday i.
+     A thing done on its own day ticks that day; anything left over ticks the first open slot of the same kind, so doing Monday's line
+     on Tuesday still counts. A lost game also fills a 'game' slot. Returns the weekday it was done on per slot (null = open). */
+  function assign(slots, events) {
+    const out = slots.map(() => null), used = new Set();
+    const fits = (s, e) => s === e.kind || (s === 'game' && e.kind === 'lost');
+    const pass = test => slots.forEach((s, i) => { if (out[i] != null) return; const j = events.findIndex((e, j) => !used.has(j) && test(s, e, i)); if (j >= 0) { used.add(j); out[i] = events[j].i; } });
+    pass((s, e, i) => s === e.kind && e.i === i);
+    pass((s, e, i) => fits(s, e) && e.i === i);
+    pass((s, e) => s === e.kind);
+    pass(fits);
+    return out;
+  }
+  const isLong = g => /^900\+10$/.test(g.tc || '');
+  const gid = g => (g.url || '').split('/').pop();
+  /** what the week's records say. progress = the app's progress; games = analysed games (end in seconds); pointKey = O2.dayPointKey */
+  function weekEvents(days, progress, games, pointKey = dayKey) {
+    const at = t => days.findIndex(d => t >= d.t0 && t < d.t1), ev = [];
+    for (const [k, v] of Object.entries(progress.o2l || {})) if (v?.done && v.at && !/\/_road$/.test(k)) { const i = at(v.at); if (i >= 0) ev.push({ kind: 'line', i, at: v.at }); }
+    days.forEach((d, i) => { for (let n = progress.t2d?.[d.k]?.less || 0; n > 0; n--) ev.push({ kind: 'lesson', i, at: d.t0 }); });
+    const byId = new Map(games.map(g => [gid(g), g]));
+    for (const [id, v] of Object.entries(progress.gr || {})) if (v?.d) { const i = at(v.t || 0); if (i >= 0) ev.push({ kind: byId.get(id)?.result === 'loss' ? 'lost' : 'game', i, at: v.t }); }
+    for (const g of games) if (isLong(g)) { const i = at(g.end * 1000); if (i >= 0) ev.push({ kind: 'sun', i, at: g.end * 1000 }); }
+    return ev.sort((a, b) => a.at - b.at);
+  }
+  /** past days: were the opening reviews / puzzles done? The app's own day record (what was left of Today's list) when there is one, else any work that day */
+  function pastDaily(k, progress, pk = k) {
+    const left = progress.day?.[k]?.left;
+    return { rev: left ? !left.includes('Opening reviews') : (progress.o2d?.[pk]?.rev || 0) > 0, puz: left ? !left.includes('Puzzles') : (progress.t2d?.[k]?.new || 0) > 0 };
+  }
+  /** the whole week. live = { rev, puz } for today (what is really left right now) */
+  function weekModel({ now, progress, games, live, pointKey = dayKey }) {
+    const days = weekDays(now), ti = wday(now), wk = days[0].k, block = blockOf(now), slots = days.map((d, i) => blockOf(d.t0).week[i]);
+    const ev = weekEvents(days, progress, games, pointKey), on = assign(slots, ev);
+    const man = id => !!progress.p2?.[`${wk}/${id}`]?.d;
+    const rows = days.map((d, i) => {
+      const seen = games.filter(g => g.end * 1000 >= d.t0 && g.end * 1000 < d.t1).length;
+      const daily = i > ti ? { rev: false, puz: false } : i === ti ? live : pastDaily(d.k, progress, pointKey(d.t0));
+      return { ...d, i, kind: slots[i], on: on[i], main: on[i] != null, manual: false, rev: daily.rev, puz: daily.puz, seen, gameTick: man('g' + (i + 1)), past: i < ti, today: i === ti };
+    });
+    const sun = rows[6], open = rows.slice(0, 6).filter(r => !r.main);
+    if (!sun.main && man('sun')) { sun.main = true; sun.manual = true; }
+    if (!sun.main && ti === 6 && !open.length) { sun.main = true; sun.caught = true; }
+    const done = rows.reduce((n, r) => n + (r.main ? 1 : 0) + (r.rev ? 1 : 0) + (r.puz ? 1 : 0), 0);
+    return { wk, ti, block, rows, open, done, total: 21, games: rows.reduce((n, r) => n + Math.max(r.seen, r.gameTick ? 1 : 0), 0) };
+  }
+
+  /* ---------------------------------------------------------------- monthly check: numbers from the analysed games only */
+  const winW = (e, len) => { if (!e) return 50; if (e.m !== undefined) return e.m === 0 ? (len % 2 === 1 ? 100 : 0) : e.m > 0 ? 100 : 0; return 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * Math.max(-1000, Math.min(1000, e.cp)))) - 1); };
+  const isMine = (g, i) => (i % 2 === 0) === (g.color === 'white');
+  /** same rule as Stats: a position before one of the moves gave you at least an 85% chance to win */
+  const wasWinning = g => g.plies.some(p => { const w = winW(p.e, g.plies.length); return (g.color === 'white' ? w : 100 - w) >= 85; });
+  /** left(g): true/false when g got into the Jobava or Caro-Kann course (true = your move left it and was not a fine alternative), null otherwise */
+  function monthly(all, now, left = () => null) {
+    const gs = all.filter(g => g.end * 1000 <= now), d60 = gs.filter(g => g.end * 1000 > now - 60 * 864e5);
+    const win = d60.filter(wasWinning), kept = win.filter(g => g.result === 'win').length;
+    const l60 = gs.slice(-60); let slips = 0, fast = 0;
+    for (const g of l60) g.plies.forEach((p, i) => { if (isMine(g, i) && (p.lab === 'blunder' || p.lab === 'mistake') && p.t != null) { slips++; if (p.t < 5) fast++; } });
+    const l80 = gs.slice(-80), bl = l80.filter(g => g.color === 'black'), pts = bl.reduce((s, g) => s + (g.result === 'win' ? 1 : g.result === 'draw' ? .5 : 0), 0);
+    const cs = d60.map(left).filter(x => x != null), lv = cs.filter(Boolean).length;
+    const row = (id, name, n, of, start, aim, aimText, low, period, unit) => of ? { id, name, n, of, v: n / of, start, aimText, ok: low ? n / of <= aim : n / of >= aim, period, unit, few: of < 10 } : null;
+    return [
+      row('kept', 'Winning positions you go on to win', kept, win.length, '78%', .85, '85%', false, 'last 60 days', 'games'),
+      row('fast', 'Mistakes and blunders played in under 5 seconds', fast, slips, '33%', .20, '20% or less', true, `last ${plural(l60.length, 'game')}`, 'mistakes'),
+      row('black', 'Score with Black', pts, bl.length, '48%', .52, '52%', false, `last ${plural(l80.length, 'game')}`, 'points'),
+      row('left', 'Games where you leave your Jobava or Caro-Kann course', lv, cs.length, '16 of 63', .10, '1 in 10', true, 'last 60 days', 'games'),
+    ].filter(Boolean);
+  }
+
+  /* ================================================================ screen */
+  let ROOT = null, H = null, leftMap = null;
+  const now = () => H.O2.now();
+  const tcourse = id => H.T2.courses().find(c => c.id === id) || null, ocourse = id => H.O2.courses().find(c => c.id === id) || null;
+  const lessonDone = (c, l) => H.T2.srs.lessonInfo(c, l).finished;
+  /** one lesson entry of a block with its real course; null course = not in this version of the app yet */
+  function lessonPart(x) {
+    const c = tcourse(x.c); if (!c) return { ...x, course: null, ls: [], done: 0 };
+    const ls = c.order.slice(0, x.first || c.order.length).map(id => c.lessons[id]);
+    return { ...x, course: c, ls, done: ls.filter(l => lessonDone(c, l)).length };
+  }
+  function linePart(x) {
+    const c = ocourse(x.c); if (!c) return { ...x, course: null, stops: [], done: 0 };
+    const stops = H.O2.srs.roadOf(c).stops.filter(s => !x.upto || s.num <= x.upto);
+    return { ...x, course: c, stops, done: stops.filter(s => s.state === 'done').length };
+  }
+  /** this block first, then what earlier blocks left behind, then the next blocks */
+  const blockOrder = b => [b, ...BLOCKS.filter(x => x.id < b.id), ...BLOCKS.filter(x => x.id > b.id)];
+  function nextLesson(b) {
+    for (const x of blockOrder(b)) for (const p of x.lessons.map(lessonPart)) { const l = p.course && p.ls.find(l => !lessonDone(p.course, l)); if (l) return { c: p.course, l, p, b: x }; }
+    return null;
+  }
+  /** the next stop to learn: { c, stop, l } when it is open, { c, stop, wait } when it opens after a review */
+  function nextLine(b) {
+    for (const x of blockOrder(b)) for (const p of x.lines.map(linePart)) {
+      if (!p.course) continue;
+      const open = p.stops.find(s => s.state === 'open'); if (open) return { c: p.course, stop: open, l: p.course.lineById.get(open.lineId) };
+      const lock = p.stops.find(s => s.state === 'locked'); if (lock) return { c: p.course, stop: lock, wait: lock.reason || 'Opens after your next review' };
+    }
+    return null;
+  }
+  /** the newest game to review: lost ones for 'lost', with key moments when possible */
+  function nextGame(lost) {
+    const gs = H.games.filter(g => g.end * 1000 <= now() && !H.G2.isReviewed(g) && (!lost || g.result === 'loss')).reverse();
+    return gs.slice(0, 30).find(g => H.G2.facts(g).moments.length) || gs[0] || null;
+  }
+  const goPath = () => H.show('path');
+  const back = { next: 'Back to Path', onDone: goPath, onBack: goPath };
+  const go = {
+    rev() { H.show('openings'); if (H.O2.dueSummary().n) H.O2.startDaily({ label: 'Path · Opening reviews', back: goPath, onDone: goPath, nextLabel: 'Back to Path' }); else H.O2.show('home'); },
+    puz() { H.show('train'); H.T2.runDaily(['puz'], { onDone: goPath }); },
+    line() { const x = nextLine(blockOf(now())); H.show('openings'); if (!x) return H.O2.show('home'); H.O2.show('course', x.c.id); if (x.l) H.O2.startLearn(x.c, x.l); },
+    review(lost) { const g = nextGame(lost); H.show('games'); if (g) H.G2.open(g, { mode: 'review', session: { ...back } }); else H.G2.show('list'); },
+    lost() { go.review(true); }, game() { go.review(false); },
+    lesson(cid, lid) { const x = cid ? { c: tcourse(cid), l: tcourse(cid)?.lessons[lid] } : nextLesson(blockOf(now())); H.show('train'); if (x?.l) H.T2.startLesson(x.c, x.l); else H.T2.show('home'); },
+    road(cid) { H.show('openings'); H.O2.show('course', cid); },
+    sun() { const w = model(), r = w.open[0]; if (r) go[r.kind](); },
+  };
+  function model() {
+    const o = H.O2.dueSummary(), t = H.T2.dailyPlan();
+    return weekModel({ now: now(), progress: H.progress, games: H.games, pointKey: H.O2.dayPointKey, live: { rev: !o.n, puz: !!H.T2.puzzles() && t.puzDone } });
+  }
+
+  const tick = on => `<span class="p2-tick${on ? ' on' : ''}" aria-hidden="true">${on ? '✓' : ''}</span>`;
+  const said = on => `<span class="p2-sr">${on ? 'Done: ' : 'To do: '}</span>`;
+  const bar = (n, of) => `<span class="progress p2-bar"><span style="width:${of ? n / of * 100 : 0}%"></span></span>`;
+  function task(on, name, sub, act, label, cls = '') {
+    return `<li class="p2-task${on ? ' done' : ''}">${tick(on)}<div class="p2-tx">${said(on)}<b>${esc(name)}</b><span class="small muted">${esc(sub)}</span></div>${act ? `<button class="btn ${on ? '' : cls}" data-p="${act}" aria-label="${esc(`${label}: ${name}`)}">${esc(label)}</button>` : ''}</li>`;
+  }
+  const check = (id, on, text) => `<label class="p2-check"><input type="checkbox" data-man="${id}"${on ? ' checked' : ''}><span>${esc(text)}</span></label>`;
+  /** name, detail and button of a day's main task */
+  function mainTask(kind) {
+    const b = blockOf(now());
+    if (kind === 'line') {
+      const x = nextLine(b), slow = H.O2.dueSummary().mins > 10;
+      if (!x) return { sub: 'Every line of your route is learned.', label: 'Open' };
+      return { sub: `${x.c.title}, stop ${x.stop.num}: ${x.stop.title}${x.wait ? ` · ${x.wait}` : ''}${slow ? ' · Your reviews take more than 10 minutes, so clear them before you add a line' : ''}`, label: x.wait ? 'Open the Road' : 'Start' };
+    }
+    if (kind === 'lost' || kind === 'game') { const g = nextGame(kind === 'lost'); return g ? { sub: `${{ win: 'Win', loss: 'Loss', draw: 'Draw' }[g.result] || 'Game'} vs ${g.opp}, ${dateText(g.end * 1000)}`, label: 'Review' } : { sub: 'Nothing left to review. New games arrive with the nightly update.', label: 'Open' }; }
+    if (kind === 'lesson') { const x = nextLesson(b); return x ? { sub: `${x.c.title}: ${x.l.title}`, label: 'Start' } : { sub: 'Every lesson of your route is done.', label: 'Open' }; }
+    return { sub: '', label: '' };
+  }
+  const dateText = t => { const d = new Date(t); return `${d.getDate()} ${MON[d.getMonth()]}`; };
+  const shortDay = i => DAYS[i].slice(0, 3);
+
+  function todayHtml(w) {
+    const r = w.rows[w.ti], o = H.O2.dueSummary(), t = H.T2.dailyPlan(), d = new Date(now());
+    const puzReady = !!H.T2.puzzles();
+    let main;
+    if (r.kind === 'sun') {
+      const m = w.open[0];
+      main = task(r.main, KIND_NAME.sun, r.manual ? 'You ticked this yourself' : r.caught ? 'Nothing left open this week' : r.main ? 'Your 15+10 game is in' : m ? `${plural(w.open.length, 'to-do')} still open this week. Next: ${KIND_NAME[m.kind].toLowerCase()}` : '', m && !r.main ? 'sun' : '', 'Catch up', 'primary')
+        + (r.main && !r.manual ? '' : `<li class="p2-man">${check('sun', r.manual, 'I played a 15+10 game today, or finished catching up')}</li>`);
+    } else {
+      const m = mainTask(r.kind);
+      main = task(r.main, KIND_NAME[r.kind], r.main ? (r.on === r.i ? 'Done today' : `Done on ${DAYS[r.on]}`) : m.sub, r.kind, r.main ? 'Do another' : m.label, r.rev && r.puz ? 'primary' : '');
+    }
+    const n = [r.rev, r.puz, r.main].filter(Boolean).length;
+    return `<section class="card"><div class="p2-head"><h3>Today · ${DAYS[w.ti]} ${d.getDate()} ${MON[d.getMonth()]}</h3><span class="small muted num">${n} of 3 done</span></div>
+      <ul class="p2-list">
+        ${task(r.rev, 'Opening reviews', o.n ? `${o.n} due · about ${o.mins} min` : 'Nothing due', 'rev', o.n ? 'Start' : 'Open', 'primary')}
+        ${task(r.puz, 'Puzzles', !puzReady ? 'Puzzles arrive with the next update' : t.puzDone ? 'Done for today' : `${t.puzNew + t.pzRev} left · about ${Math.max(1, Math.round((t.pzRev * 40 + t.puzNew * 50) / 60))} min`, puzReady ? 'puz' : '', t.puzDone ? 'Do more' : 'Start', r.rev ? 'primary' : '')}
+        ${main}
+        <li class="p2-man">${r.seen ? `<span class="p2-ok">✓ ${plural(r.seen, 'rapid game')} today</span>` : check('g' + (w.ti + 1), r.gameTick, 'I played a rapid game today')}</li>
+      </ul>
+      ${firstSunday(now()) ? '<p class="p2-note">First Sunday of the month: compare your numbers in the monthly check below.</p>' : ''}
+    </section>`;
+  }
+  function weekHtml(w) {
+    const a = w.rows[0], z = w.rows[6];
+    const mark = (on, r, name) => `<span class="p2-mk${on ? ' on' : ''}">${on ? '✓' : r.past ? '–' : '·'} ${name}<span class="p2-sr">${on ? ' done' : r.past ? ' missed' : ' to do'}</span></span>`;
+    return `<section class="card"><div class="p2-head"><h3>This week</h3><span class="small muted">${dateText(a.t0)} to ${dateText(z.t0)}</span></div>
+      <div class="p2-count"><b class="num">${w.done} of ${w.total}</b><span class="small muted">to-dos done</span>${bar(w.done, w.total)}</div>
+      <ol class="p2-week">${w.rows.map(r => `<li class="${r.today ? 'today' : r.past ? 'past' : ''}${r.main ? ' done' : ''}"${r.today ? ' aria-current="date"' : ''}>
+        <span class="p2-day">${shortDay(r.i)}</span>${tick(r.main)}
+        <div class="p2-tx">${said(r.main)}${r.main || r.kind === 'sun' ? `<b>${esc(KIND_NAME[r.kind])}</b>` : `<button class="linkbtn p2-go" data-p="${r.kind}">${esc(KIND_NAME[r.kind])}</button>`}
+          <span class="p2-mks">${mark(r.rev, r, 'Reviews')}${mark(r.puz, r, 'Puzzles')}${r.main && r.on != null && r.on !== r.i ? `<span class="p2-mk">done on ${shortDay(r.on)}</span>` : ''}</span></div></li>`).join('')}</ol>
+      <div class="p2-count games"><b class="num">${w.games} of ${GAME_GOAL}</b><span class="small muted">rapid games this week</span>${bar(Math.min(w.games, GAME_GOAL), GAME_GOAL)}</div>
+      <p class="small muted p2-foot">Things done on another day still count. Games appear after the nightly update, so you can tick today's game yourself until then.</p></section>`;
+  }
+  let openBlocks = null;
+  function routeHtml(w) {
+    const cur = w.block, nl = nextLesson(cur), nxt = nextLine(cur), last = H.games.filter(g => g.end * 1000 <= now()).pop();
+    openBlocks ||= new Set([cur.id]);
+    const early = new Date(now()).getFullYear() < 2027;
+    const block = b => {
+      const L = b.lessons.map(lessonPart), O = b.lines.map(linePart);
+      const need = O.filter(x => x.upto), n = L.reduce((s, x) => s + x.done, 0) + need.reduce((s, x) => s + x.done, 0), of = L.reduce((s, x) => s + x.ls.length, 0) + need.reduce((s, x) => s + x.stops.length, 0);
+      const all = of > 0 && n === of && L.every(x => x.course);
+      const les = L.map(x => {
+        const note = x.topics ? `<p class="small muted">Original lessons on topics from ${esc(x.topics)}. None of the text comes from the book.</p>` : '';
+        if (!x.course) return `<div class="p2-part"><div class="p2-prow"><b>${esc(x.title)}</b><span class="small muted">Arrives with an update</span></div>${note}</div>`;
+        return `<div class="p2-part"><div class="p2-prow"><b>${x.done === x.ls.length ? '✓ ' : ''}${esc(x.course.title)}</b><span class="small muted num">${x.done} of ${plural(x.ls.length, 'lesson')}</span></div>${bar(x.done, x.ls.length)}${note}
+          <details${nl && nl.b === b && nl.c === x.course ? ' open' : ''}><summary>Lessons</summary><ol class="p2-less">${x.ls.map(l => { const on = lessonDone(x.course, l), nx = nl && nl.l === l; return `<li${nx ? ' class="next"' : ''}><button data-p="lesson" data-c="${esc(x.course.id)}" data-l="${esc(l.id)}">${tick(on)}<span>${said(on)}${esc(l.title)}</span>${nx ? '<em>Next</em>' : ''}</button></li>`; }).join('')}</ol></details></div>`;
+      }).join('');
+      const ops = O.map(x => x.course ? `<div class="p2-part"><div class="p2-prow"><b>${x.stops.length && x.done === x.stops.length ? '✓ ' : ''}${esc(x.course.title)}</b><span class="small muted num">${x.done} of ${plural(x.stops.length, 'stop')}${x.upto ? '' : ' on the whole Road'}</span></div>${bar(x.done, x.stops.length)}<button class="linkbtn small" data-p="road" data-c="${esc(x.course.id)}">Open the Road</button></div>` : '').join('') || '<p class="small muted">No new lines. Keep up your reviews.</p>';
+      return `<details class="p2-block${b === cur ? ' cur' : ''}" data-b="${b.id}"${openBlocks.has(b.id) ? ' open' : ''}><summary><span class="p2-no">${all ? '✓' : b.id}</span><span class="p2-bt"><b>${b.when}</b><span class="small muted">${b === cur ? (early ? 'You can start now · ' : 'Now · ') : ''}target ${b.rating}</span></span><span class="small muted num">${of ? pct(n / of) : ''}</span></summary>
+        <div class="p2-bbody"><p class="small muted">${esc(b.why)}</p><h4>Lessons</h4>${les}<h4>New opening lines</h4>${ops}</div></details>`;
+    };
+    return `<section class="card"><div class="p2-head"><h3>The route to 1800</h3>${last ? `<span class="small muted num">Now ${esc(last.myRating)} · next target ${cur.rating}</span>` : ''}</div>
+      ${nl ? `<div class="p2-next"><div><span class="eyebrow">Next lesson · ${esc(nl.c.title)}</span><b>${esc(nl.l.title)}</b></div><button class="btn primary" data-p="lesson" data-c="${esc(nl.c.id)}" data-l="${esc(nl.l.id)}">Start</button></div>` : '<p>Every lesson of the route is done.</p>'}
+      ${nxt && cur.lines.length ? `<div class="p2-next"><div><span class="eyebrow">Next line · ${esc(nxt.c.title)}, stop ${nxt.stop.num}</span><b>${esc(nxt.stop.title)}</b>${nxt.wait ? `<span class="small muted">${esc(nxt.wait)}</span>` : ''}</div><button class="btn" data-p="line">${nxt.wait ? 'Open the Road' : 'Learn'}</button></div>` : ''}
+      <div class="p2-blocks">${BLOCKS.map(block).join('')}</div></section>`;
+  }
+  /** one pass over the opening courses (the same "left the course" rule as Your games); it does not depend on progress, so it runs once.
+      A game counts once it got 3 half-moves into the course, like the starting number */
+  function leftOf(g) {
+    if (!leftMap) {
+      leftMap = new Map();
+      for (const id of ['jobava', 'caro']) {   // the two courses the starting number was counted on
+        const c = ocourse(id); if (!c || !H.O2.stats) continue;
+        try { for (const x of H.O2.stats.analyse(c).games) { const u = x.pg.g?.url; if (u && x.depth >= 3) leftMap.set(u, !!leftMap.get(u) || !!(x.dev && x.dev.by === 'me' && !x.dev.fine)); } } catch (e) { console.warn(e); }
+      }
+    }
+    return leftMap.has(g.url) ? leftMap.get(g.url) : null;
+  }
+  function checkHtml() {
+    const rows = monthly(H.games, now(), leftOf);
+    if (!rows.length) return '';
+    const val = r => r.id === 'left' ? `${r.n} of ${r.of}` : pct(r.v);
+    return `<section class="card"><div class="p2-head"><h3>Monthly check</h3><span class="small muted">First Sunday of each month</span></div>
+      <div class="p2-checks">${rows.map(r => `<div class="p2-m${r.ok && !r.few ? ' ok' : ''}"><span class="p2-mn">${esc(r.name)}</span><b class="num">${val(r)}${r.ok && !r.few ? ' ✓' : ''}</b>
+        <span class="small muted">${esc(r.period)}${r.id === 'left' ? '' : ` · ${r.n} of ${r.of} ${r.unit}`}${r.few ? ' · too few to judge yet' : ''}</span><span class="small">Aim by end of June: <b>${esc(r.aimText)}</b> <span class="muted">· started at ${esc(r.start)}</span></span></div>`).join('')}</div>
+      <p class="small muted p2-foot">Starting numbers are from 27 December 2026.</p></section>`;
+  }
+
+  function render() {
+    if (!ROOT) return;
+    const w = model();
+    ROOT.innerHTML = `<h2>Path</h2><p class="muted p2-lead">Your way from 1500 to 1800 by the end of 2027: about 30 minutes a day, plus 1 or 2 rapid games.</p>
+      <div class="p2-grid"><div>${todayHtml(w)}${checkHtml()}</div><div>${weekHtml(w)}</div><div class="p2-wide">${routeHtml(w)}</div></div>`;
+  }
+  function onClick(e) {
+    const b = e.target.closest('[data-p]'); if (!b) return;
+    const a = b.dataset.p;
+    if (a === 'lesson') return go.lesson(b.dataset.c, b.dataset.l);
+    if (a === 'road') return go.road(b.dataset.c);
+    go[a]?.();
+  }
+  function onChange(e) {
+    const id = e.target.dataset?.man; if (!id) return;
+    H.record('p2', `${weekDays(now())[0].k}/${id}`, { d: e.target.checked ? 1 : 0 });
+    render();
+    ROOT.querySelector(`[data-man="${id}"]`)?.focus();
+  }
+  function onToggle(e) {
+    const id = +e.target.dataset?.b; if (!id || !openBlocks) return;
+    if (e.target.open) openBlocks.add(id); else openBlocks.delete(id);
+  }
+  function init({ root, hooks }) {
+    ROOT = root; H = hooks; H.progress.p2 ||= {};
+    if (!ROOT.dataset.p2) { ROOT.dataset.p2 = '1'; ROOT.addEventListener('click', onClick); ROOT.addEventListener('change', onChange); ROOT.addEventListener('toggle', onToggle, true); }
+    return api;
+  }
+  const api = { init, refresh: render, KINDS, pure: { BLOCKS, dayKey, keyTime, weekDays, blockOf, firstSunday, assign, weekEvents, pastDaily, weekModel, monthly } };
+  return api;
+})();
+
+
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); e.innerHTML = html; return e; };
@@ -8142,7 +8555,7 @@ const store = {
    One document per person: data/users/<id>/progress. Every entry carries its own
    timestamp `t`, so the phone and laptop merge key by key instead of overwriting. */
 const DAY = 86400000;
-const KINDS = ['solved', 'lines', 'ideas', 'quiz', 'puz', 'pun', 'chk', 'tr', 'trh', 'cv', 'tq', 'eg', 'eo', 'og', 'pos', 'rep', 'cl', 'spd', 'mg', 'trp', 'day', 'opx', 'vid', ...O2.KINDS, ...T2.KINDS, ...G2.KINDS];   // O2.KINDS: the Openings tab (o2c o2l o2g o2t o2m o2d); T2.KINDS: the Train tab (t2c t2l t2x t2k t2p t2d); the old Train kinds (solved, puz, pun, chk, cv, tq, eg, eo, mg) stay so stored progress still merges (T2 reads some once, never rewrites them; tr/trh continue); the old opening kinds (lines, ideas, quiz, og, pos, rep, cl, spd, trp, opx) stay so stored progress still merges; day: how many of Today's 4 tasks are done, read by the phone reminders; vid: videos watched / saved for later
+const KINDS = ['solved', 'lines', 'ideas', 'quiz', 'puz', 'pun', 'chk', 'tr', 'trh', 'cv', 'tq', 'eg', 'eo', 'og', 'pos', 'rep', 'cl', 'spd', 'mg', 'trp', 'day', 'opx', 'vid', ...O2.KINDS, ...T2.KINDS, ...G2.KINDS, ...P2.KINDS];   // O2.KINDS: the Openings tab (o2c o2l o2g o2t o2m o2d); T2.KINDS: the Train tab (t2c t2l t2x t2k t2p t2d); the old Train kinds (solved, puz, pun, chk, cv, tq, eg, eo, mg) stay so stored progress still merges (T2 reads some once, never rewrites them; tr/trh continue); the old opening kinds (lines, ideas, quiz, og, pos, rep, cl, spd, trp, opx) stay so stored progress still merges; day: how many of Today's 4 tasks are done, read by the phone reminders; vid: videos watched / saved for later
 const progress = Object.fromEntries(KINDS.map(k => [k, {}]));
 function mergeInto(dst, src) {
   for (const k of KINDS) {
@@ -8377,8 +8790,8 @@ $('#gl-close').onclick = () => { $('#glossary').hidden = true; };
 $('#glossary').onclick = e => { if (e.target.id === 'glossary') $('#glossary').hidden = true; };
 
 /* ---------- nav ---------- */
-const views = ['today', 'watch', 'report', 'games', 'openings', 'train'];
-const TAB_OF = { today: 'today', watch: 'watch', report: 'stats', games: 'games', openings: 'openings', train: 'train' };
+const views = ['today', 'path', 'watch', 'report', 'games', 'openings', 'train'];
+const TAB_OF = { today: 'today', path: 'path', watch: 'watch', report: 'stats', games: 'games', openings: 'openings', train: 'train' };
 // the old Train pages (Tactics, Middlegame, Endgames, Fix my mistakes) are one Train tab now: their old addresses open it
 const OLD_TRAIN_VIEWS = ['tactics', 'middle', 'endgame', 'drills'];
 // chessground can't draw arrows on a hidden (0x0) board: it produces NaN coordinates
@@ -8394,6 +8807,7 @@ function show(v) {
   curView = v;
   store.set('view', v);
   if (v === 'today') renderToday();
+  if (v === 'path') P2.refresh();
   if (v === 'watch') W2.refresh();
   if (v === 'report') S2.refresh();
   if (v === 'games') G2.refresh();   // its board was hidden: redraw, put the arrows back
@@ -8627,7 +9041,7 @@ function renderToday() {
   $('#today-list').innerHTML = need.map((t, i) => `<button class="ckpt${t.done ? ' done' : ''}" data-task="${i}"><span class="tick">${t.done ? '✓' : ''}</span><span class="nm">${esc(t.short || t.nm)}</span><span class="ct">${esc(t.ct)}</span></button>`).join('');
   $('#today-list').onclick = e => { const b = e.target.closest('[data-task]'); if (b) need[+b.dataset.task].go(); };
   // streak: consecutive days (ending today or yesterday) with any training recorded
-  const days = new Set(KINDS.filter(k => k !== 'day').flatMap(k => Object.values(progress[k]).map(v => v.t)).filter(t => t > 1e12).map(t => new Date(t).toDateString()));
+  const days = new Set(KINDS.filter(k => k !== 'day' && k !== 'p2').flatMap(k => Object.values(progress[k]).map(v => v.t)).filter(t => t > 1e12).map(t => new Date(t).toDateString()));
   let streak = 0; const d = new Date();
   if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
   while (days.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
@@ -8762,6 +9176,7 @@ function watchNeeds() {
 
 onProgressChanged = () => {
   if (!$('#view-today').hidden) renderToday();
+  if (!$('#view-path').hidden) P2.refresh();
   if (!$('#view-watch').hidden) W2.refresh();
   if (!$('#view-report').hidden) S2.refresh();
   if (!$('#view-games').hidden) G2.refresh();
@@ -8839,11 +9254,13 @@ W2.init({ root: $('#w2'), data: { tube: TUBE }, hooks: { record, progress, store
   goOpenings: id => { show('openings'); O2.show('course', id); },
   agoWords,
   onChange: () => { if (!$('#view-today').hidden) renderToday(); } } });
+// Path (P2): the 2027 route; reads the other tabs' progress and opens them
+P2.init({ root: $('#p2'), hooks: { O2, T2, G2, games: GAMES, record, progress, show } });
 sync.start();
 // the app opens on Today (a #view in the address still opens that page; the old #tactics #middle #endgame #drills open Train)
 const startView = location.hash.slice(1);
 show(views.includes(startView) || OLD_TRAIN_VIEWS.includes(startView) ? startView : 'today');
-if (location.hostname === 'localhost') window.__ct = { progress, O2, T2, G2, S2, W2, engine, get game() { return G2.cg; } };   // local testing only
+if (location.hostname === 'localhost') window.__ct = { progress, O2, T2, G2, S2, W2, P2, engine, get game() { return G2.cg; } };   // local testing only
 </script>
 
 <script>

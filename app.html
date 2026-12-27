@@ -389,6 +389,7 @@ select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var
 /*S2_CSS*/
 /*G2_CSS*/
 /*W2_CSS*/
+/*P2_CSS*/
 </style>
 
 <header class="top">
@@ -399,6 +400,7 @@ select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var
 </header>
 <nav id="nav" aria-label="Sections">
   <button data-tab="today" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M8.5 15l2.2 2.2 4.8-4.7"/></svg>Today</button>
+  <button data-tab="path"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/></svg>Path</button>
   <button data-tab="games"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M12 3.5v17M3.5 12h17"/><path d="M3.5 7.75h4.25V3.5M12 12h4.25v4.25H12zM16.25 3.5v4.25h4.25M3.5 16.25h4.25v4.25" fill="currentColor" stroke="none" opacity=".35"/></svg>Games</button>
   <button data-tab="openings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13.5c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5V20"/></svg>Openings</button>
   <button data-tab="train"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9" fill="currentColor"/></svg>Train</button>
@@ -455,6 +457,11 @@ select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var
     <div class="card resume" id="today-extra" hidden></div>
     <div class="card today-watch" id="today-watch" hidden></div>
     <div class="card day-sum" id="today-sum" hidden></div>
+  </section>
+
+  <!-- PATH: the 2027 route (path2/ui, inlined by build.py) -->
+  <section class="view" id="view-path" hidden>
+<!--P2_HTML-->
   </section>
 
   <!-- WATCH -->
@@ -591,6 +598,9 @@ for (const g of GAMES) g.plies.forEach((p, i) => { if (/#$/.test(p.san || '') &&
 /* ---------- the Watch tab (W2): plain script inlined here by build.py (w2core.js) ---------- */
 /*W2_JS*/
 
+/* ---------- the Path tab (P2): plain script inlined here by build.py (p2.js) ---------- */
+/*P2_JS*/
+
 /* ---------- helpers ---------- */
 const $ = s => document.querySelector(s);
 const el = (tag, attrs = {}, html = '') => { const e = document.createElement(tag); Object.entries(attrs).forEach(([k, v]) => e.setAttribute(k, v)); e.innerHTML = html; return e; };
@@ -603,7 +613,7 @@ const store = {
    One document per person: data/users/<id>/progress. Every entry carries its own
    timestamp `t`, so the phone and laptop merge key by key instead of overwriting. */
 const DAY = 86400000;
-const KINDS = ['solved', 'lines', 'ideas', 'quiz', 'puz', 'pun', 'chk', 'tr', 'trh', 'cv', 'tq', 'eg', 'eo', 'og', 'pos', 'rep', 'cl', 'spd', 'mg', 'trp', 'day', 'opx', 'vid', ...O2.KINDS, ...T2.KINDS, ...G2.KINDS];   // O2.KINDS: the Openings tab (o2c o2l o2g o2t o2m o2d); T2.KINDS: the Train tab (t2c t2l t2x t2k t2p t2d); the old Train kinds (solved, puz, pun, chk, cv, tq, eg, eo, mg) stay so stored progress still merges (T2 reads some once, never rewrites them; tr/trh continue); the old opening kinds (lines, ideas, quiz, og, pos, rep, cl, spd, trp, opx) stay so stored progress still merges; day: how many of Today's 4 tasks are done, read by the phone reminders; vid: videos watched / saved for later
+const KINDS = ['solved', 'lines', 'ideas', 'quiz', 'puz', 'pun', 'chk', 'tr', 'trh', 'cv', 'tq', 'eg', 'eo', 'og', 'pos', 'rep', 'cl', 'spd', 'mg', 'trp', 'day', 'opx', 'vid', ...O2.KINDS, ...T2.KINDS, ...G2.KINDS, ...P2.KINDS];   // O2.KINDS: the Openings tab (o2c o2l o2g o2t o2m o2d); T2.KINDS: the Train tab (t2c t2l t2x t2k t2p t2d); the old Train kinds (solved, puz, pun, chk, cv, tq, eg, eo, mg) stay so stored progress still merges (T2 reads some once, never rewrites them; tr/trh continue); the old opening kinds (lines, ideas, quiz, og, pos, rep, cl, spd, trp, opx) stay so stored progress still merges; day: how many of Today's 4 tasks are done, read by the phone reminders; vid: videos watched / saved for later
 const progress = Object.fromEntries(KINDS.map(k => [k, {}]));
 function mergeInto(dst, src) {
   for (const k of KINDS) {
@@ -838,8 +848,8 @@ $('#gl-close').onclick = () => { $('#glossary').hidden = true; };
 $('#glossary').onclick = e => { if (e.target.id === 'glossary') $('#glossary').hidden = true; };
 
 /* ---------- nav ---------- */
-const views = ['today', 'watch', 'report', 'games', 'openings', 'train'];
-const TAB_OF = { today: 'today', watch: 'watch', report: 'stats', games: 'games', openings: 'openings', train: 'train' };
+const views = ['today', 'path', 'watch', 'report', 'games', 'openings', 'train'];
+const TAB_OF = { today: 'today', path: 'path', watch: 'watch', report: 'stats', games: 'games', openings: 'openings', train: 'train' };
 // the old Train pages (Tactics, Middlegame, Endgames, Fix my mistakes) are one Train tab now: their old addresses open it
 const OLD_TRAIN_VIEWS = ['tactics', 'middle', 'endgame', 'drills'];
 // chessground can't draw arrows on a hidden (0x0) board: it produces NaN coordinates
@@ -855,6 +865,7 @@ function show(v) {
   curView = v;
   store.set('view', v);
   if (v === 'today') renderToday();
+  if (v === 'path') P2.refresh();
   if (v === 'watch') W2.refresh();
   if (v === 'report') S2.refresh();
   if (v === 'games') G2.refresh();   // its board was hidden: redraw, put the arrows back
@@ -1088,7 +1099,7 @@ function renderToday() {
   $('#today-list').innerHTML = need.map((t, i) => `<button class="ckpt${t.done ? ' done' : ''}" data-task="${i}"><span class="tick">${t.done ? '✓' : ''}</span><span class="nm">${esc(t.short || t.nm)}</span><span class="ct">${esc(t.ct)}</span></button>`).join('');
   $('#today-list').onclick = e => { const b = e.target.closest('[data-task]'); if (b) need[+b.dataset.task].go(); };
   // streak: consecutive days (ending today or yesterday) with any training recorded
-  const days = new Set(KINDS.filter(k => k !== 'day').flatMap(k => Object.values(progress[k]).map(v => v.t)).filter(t => t > 1e12).map(t => new Date(t).toDateString()));
+  const days = new Set(KINDS.filter(k => k !== 'day' && k !== 'p2').flatMap(k => Object.values(progress[k]).map(v => v.t)).filter(t => t > 1e12).map(t => new Date(t).toDateString()));
   let streak = 0; const d = new Date();
   if (!days.has(d.toDateString())) d.setDate(d.getDate() - 1);
   while (days.has(d.toDateString())) { streak++; d.setDate(d.getDate() - 1); }
@@ -1223,6 +1234,7 @@ function watchNeeds() {
 
 onProgressChanged = () => {
   if (!$('#view-today').hidden) renderToday();
+  if (!$('#view-path').hidden) P2.refresh();
   if (!$('#view-watch').hidden) W2.refresh();
   if (!$('#view-report').hidden) S2.refresh();
   if (!$('#view-games').hidden) G2.refresh();
@@ -1300,9 +1312,11 @@ W2.init({ root: $('#w2'), data: { tube: TUBE }, hooks: { record, progress, store
   goOpenings: id => { show('openings'); O2.show('course', id); },
   agoWords,
   onChange: () => { if (!$('#view-today').hidden) renderToday(); } } });
+// Path (P2): the 2027 route; reads the other tabs' progress and opens them
+P2.init({ root: $('#p2'), hooks: { O2, T2, G2, games: GAMES, record, progress, show } });
 sync.start();
 // the app opens on Today (a #view in the address still opens that page; the old #tactics #middle #endgame #drills open Train)
 const startView = location.hash.slice(1);
 show(views.includes(startView) || OLD_TRAIN_VIEWS.includes(startView) ? startView : 'today');
-if (location.hostname === 'localhost') window.__ct = { progress, O2, T2, G2, S2, W2, engine, get game() { return G2.cg; } };   // local testing only
+if (location.hostname === 'localhost') window.__ct = { progress, O2, T2, G2, S2, W2, P2, engine, get game() { return G2.cg; } };   // local testing only
 </script>

@@ -55,12 +55,15 @@ const T2 = (() => {
   // Think first (Safe or blunder? / Punish it or not? / What is the threat?) is no longer part of any daily list or review
   // (user 2026-11-26): its lesson cards and the threat cards are paused, the course stays openable in Train
   const dailyOk = id => !id.startsWith('ls/think.') && !id.startsWith('mine/thr/');
-  const COURSE_ORDER = ['tactics', 'think', 'convert', 'endgames'];
+  const COURSE_ORDER = ['tactics', 'think', 'convert', 'endgames', 'plans', 'endgames2'];
+  const NEXT_LEVEL = ['plans', 'endgames2'];   // the lesson of the day offers these only after the basic courses are finished
   const COURSE_INFO = {
     tactics: { title: 'Tactics ABC', sub: '15 motifs: learn, practise, review', w: 3 },
     think: { title: 'Think first', sub: 'Safe or blunder? Punish it or not? What is the threat?', w: 2 },
     convert: { title: 'Win the won game', sub: 'Turn winning positions into wins', w: 3 },
     endgames: { title: 'Essential endgames', sub: 'The endings every player must know', w: 2 },
+    plans: { title: 'Make a plan', sub: 'What to do when there is no tactic', w: 2 },
+    endgames2: { title: 'Endgames: next level', sub: 'Pawn and rook endings with more pawns', w: 2 },
   };
   const H = {
     Chessground: null, record: null, progress: null,
@@ -626,7 +629,8 @@ const T2 = (() => {
     if (!cs.length) return unconverted.length ? { kind: 'playout', play: unconverted[0] } : null;
     if (days < 7) for (const id of ['convert', 'tactics', 'endgames']) { const c = cs.find(x => x.id === id); if (c && (lstate(c, c.lessons[c.order[0]])?.st || 0) < 2) return { kind: 'lesson', c, l: c.lessons[c.order[0]] }; }
     const score = c => { const i = courseInfo(c); return (i.lessons ? i.finished / i.lessons : 1) / c.w; };
-    const c = cs.slice().sort((a, b) => score(a) - score(b))[0];
+    const basic = cs.filter(c => !NEXT_LEVEL.includes(c.id));
+    const c = (basic.length ? basic : cs).slice().sort((a, b) => score(a) - score(b))[0];
     return { kind: 'lesson', c, l: nextLesson(c) };
   }
   /* daily blocks (user 2026-11-26): Your mistakes (own-game cards) · Puzzles (missed ones back + new) · Lesson reviews; done-state from today's totals.

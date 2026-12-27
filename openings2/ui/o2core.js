@@ -344,7 +344,7 @@ const O2 = (() => {
     else if (result === 'hint') { lv = Math.max(1, lv); st++; due = t + pickDays(t, lv) * DAY; }
     else { lv = Math.max(1, lv - 2); w++; st = 0; due = t + lapseDay(t) * DAY; }   // softer mistakes: two boxes down, back tomorrow (or the next day with room)
     loadAdd(due, 1);
-    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b, a: t });   // a = answer time (record() re-stamps t)
+    put('o2c', ckey(c, id), { lv, due, n, w, s: st, r, b, a: t, ...(s.fx ? { fx: 1 } : {}) });   // a = answer time (record() re-stamps t)
     dayAdd({ rev: 1, wrong: result === 'wrong' ? 1 : 0, ms: spent() });
     return { lv, prevLv, due, result };
   }
@@ -363,6 +363,24 @@ const O2 = (() => {
     if (LOAD) for (const id of ids) { const o = srsGet(c, id); if (o) loadAdd(o.due, -1); loadAdd(due1, 1); }
     for (const id of ids) put('o2c', ckey(c, id), { lv: 1, due: due1, n: 0, w: 0, s: 0 });
     dayAdd({ new: ids.length, ms: spent() });
+  }
+  /** "Fix it" finished (Your games): the course move of that position joins the daily reviews. ids = the course moves there, playedAt = when the game was
+      played (ms). A move no line has taught yet starts as a new card, marked fx (its line still teaches it later, see startLearn). A move you already
+      review comes back tomorrow at the latest; if the game came after your last answer it counts as forgotten: two boxes down, like a missed review.
+      Returns the due time, or null when the position has no review card ("know the idea" lines). */
+  function srsFix(c, ids, playedAt = 0) {
+    const id = ids.find(x => srsGet(c, x) && c.cardById.has(x)) || ids.find(x => c.cardById.has(x));
+    if (!id) return null;
+    const t = now(), d0 = new Date(t), tmrw = new Date(d0.getFullYear(), d0.getMonth(), d0.getDate() + 1, d0.getHours(), d0.getMinutes(), d0.getSeconds()).getTime();
+    const s = srsGet(c, id);
+    let v;
+    if (!s) v = { lv: 1, due: tmrw, n: 0, w: 0, s: 0, fx: 1 };
+    else {
+      const last = s.a ?? s.t ?? 0, forgot = playedAt > last;
+      v = { ...s, a: last, due: Math.min(s.due, forgot ? t + lapseDay(t) * DAY : tmrw), ...(forgot ? { lv: Math.max(1, (s.lv || 1) - 2), s: 0 } : {}) };
+    }
+    put('o2c', ckey(c, id), v); loadReset();
+    return v.due;
   }
   const lineLearned = (c, l) => !!H.progress.o2l[ckey(c, l.id)];
   function lineInfo(c, l) {
@@ -1172,7 +1190,8 @@ const O2 = (() => {
       const chk = begin(c, 'learn', () => show('course', c.id));
       P.ctxLine = l.id;
       const seq = c.seq[l.id], idx = c.orderIdx.get(l.id) ?? 0;
-      let fresh = new Set(l.mine.filter(s => !srsGet(c, s.id)).map(s => s.id));
+      // moves that only came in through "Fix it" (fx) are still taught here, with the rest of the line
+      let fresh = new Set(l.mine.filter(s => { const k = srsGet(c, s.id); return !k || (k.fx && !lineLearned(c, l)); }).map(s => s.id));
       const relearn = !fresh.size;
       if (relearn) fresh = new Set(l.mine.map(s => s.id));
       const label = `Learn · Stop #${roadNum(c, l) || idx + 1} of ${roadOf(c).total}`;
@@ -1525,9 +1544,10 @@ const O2 = (() => {
         await wait(700); chk();
       }
       const res = { asked, wrong };
-      try { o.onDone?.(res); } catch (e) { console.warn(e); }
+      let note = '';   // onDone may return a line of text for the last card
+      try { note = o.onDone?.(res); } catch (e) { console.warn(e); }
       actions('none');
-      fb(`<span class="eyebrow">Done</span><h3>${wrong ? `${asked - wrong} of ${asked} first try` : 'Solved'}</h3><div class="controls"><button class="btn primary" data-act="back">Back</button></div>`, wrong ? '' : 'right');
+      fb(`<span class="eyebrow">Done</span><h3>${wrong ? `${asked - wrong} of ${asked} first try` : 'Solved'}</h3>${typeof note === 'string' && note ? `<p>${esc(note)}</p>` : ''}<div class="controls"><button class="btn primary" data-act="back">Back</button></div>`, wrong ? '' : 'right');
       resolve(res);
     }));
   }
@@ -1711,7 +1731,7 @@ const O2 = (() => {
     addHomeBlock(fn) { homeBlocks.push(fn); if (screen === 'home' && ROOT) renderHome(); },
     squareAt, tapSquare, playScript, openTree, startLearn, startStudy, reviewCourse,
     forecast, intervalText, dayPointKey: o2dKey, reviewedSince, hasProgress,
-    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
+    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, fix: srsFix, whenText, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
     rich, toast,
     get hooks() { return H; },
   };

@@ -236,7 +236,7 @@ class Verifier:
             self.add("L10", "FAIL", "lesson has no 'rule:'", l.id)
         if not l.goal:
             self.add("L10", "WARN", "lesson has no 'goal:'", l.id)
-        habit = c.id in ("think", "convert")
+        habit = c.id in ("think", "convert", "plans")
         if n("EX") < 1:
             self.add("L10", "FAIL", "lesson needs at least 1 EX", l.id)
         need = 4 if c.id == "tactics" else 3

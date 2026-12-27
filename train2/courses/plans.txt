@@ -1,0 +1,128 @@
+# COURSE plans | Make a plan
+sub: Six lessons on what to do when there is no tactic: compare the two sides, then improve one thing.
+why: Most of your mistakes come in the middlegame, often in quiet positions where nothing is forced. These lessons give you one question to ask in each kind of position. The examples come from your own games.
+
+## CHAPTER plans | From position to plan | theme=trapped
+> Each lesson has one question to ask yourself. Every example and card is a moment from one of your own games. Sometimes you sit in your opponent's chair, because they missed the plan.
+
+### LESSON different | What is different?
+goal: Find a plan by comparing the two sides.
+rule: Ask what you have that your opponent does not: pieces, pawns, open lines or a safer king.
+> A plan starts with a comparison. Look at the pieces, the pawns, the open lines and the two kings. Then play for your side of the difference. Here the difference is in the pieces: two pieces are usually worth more than one rook.
+
+#### EX different-a | 2r4r/ppk3pp/2p2p2/3n4/8/2b1PN2/PP1RBPPP/1K1R4 w - - 0 19 | src=game:189712173820-37
+> Your game against tatar1994, 15 Dec 2026. The bishop on c3 attacks your rook on d2. You took it back at once with ((19.bxc3)).
+19. Rxd5! {The rook leaves the attack and takes Black's best piece. [g:d2-d5]} cxd5 20. bxc3 {You gave a rook and got a knight and a bishop. Your two pieces work together better than Black's extra rook. [g:b2-c3]}
+key: Two active pieces for one rook is usually a good trade for you.
+
+#### MINE tq | kind=trade | n=5
+
+#### MINE tq | kind=take | n=4
+
+#### MINE cv | n=1
+
+### LESSON knight | A home for your knight
+goal: Send a knight to a square where no pawn can chase it.
+rule: Look for a square deep in the enemy camp that no enemy pawn can attack.
+> A knight needs a strong square close to the enemy. The best one is a square the enemy pawns cannot attack any more. From there it hits several things at once. Before you move a knight, look for that square first.
+
+#### EX knight-a | r4rk1/p2q3p/1p1p2p1/1npP1pB1/3bPN2/P4P2/6PP/1R1Q1R1K b - - 3 20 | src=game:166123922302-40
+> Your game against prepredenkov, 18 Mar 2026. You played ((20...Be5)). There was a better square for the other piece.
+20... Nc3! {No white pawn can attack c3, and the bishop on d4 guards it. The knight hits the queen on d1 and the rook on b1. [g:b5-c3] [r:d1] [r:b1]} 21. Qd3 fxe4 22. fxe4 Nxb1 23. Rxb1 {You won a rook for a knight.}
+key: Find the square enemy pawns cannot reach, then ask what your knight hits from there.
+
+#### JUDGE knight-1 | 2rr1k2/5ppp/p7/1p1nPN2/8/P5P1/1PP4P/1K1RR3 w - - 1 24 | move=Nd6 | verdict=safe | src=game:164837492792-47
+why: Your pawn on e5 guards the knight on d6, and no pawn can chase it. It attacks the rook on c8. If that rook goes to c5, your knight jumps to b7 and hits both rooks.
+
+#### CARD knight-2 | r3k2r/pbB1qpb1/1pnppn1p/6p1/3P4/2N1PN1P/PPP1BPP1/R2Q1RK1 w kq - 0 11 | src=game:190444187976-21
+sol: Nb5
+why: The knight on b5 guards your bishop on c7 and attacks d6 a second time. If Black chases it with a6, it takes on d6 with check.
+wrong: d5 | ((11.d5 Nxd5)) The knight takes your pawn, and your bishop on c7 still needs help.
+wrong: Bxd6 | ((11.Bxd6 Qxd6)) You get one pawn for the bishop. Guard the bishop instead.
+
+#### MINE tq | kind=take | n=5
+
+### LESSON rooks | Rooks need open lines
+goal: Fight for the open file before you grab pawns.
+rule: Challenge the active enemy rook first; the side that owns the open file gets in.
+> A rook is strong when nothing stands in front of it. If an enemy rook already stands in your camp, do not ignore it. Offer a trade with your least active rook. After the trade, your other rook owns the open file.
+
+#### EX rooks-a | 8/1p4kp/p4rp1/1PPn1p2/2B1p3/4P2P/3r1PP1/R4RK1 w - - 0 27 | src=game:166764861730-53
+> Your game against stavneg, 2 Apr 2026. You sit in White's chair. White took a pawn with ((27.bxa6)).
+27. Rfd1! {Challenge the rook on d2: it is the most active black piece. [g:f1-d1] [r:d2]} Rxd1+ 28. Rxd1 {Now the open file is yours. The rook attacks the knight on d5, and when it moves, your rook goes to d7 with check: ((28.Rxd1 Nb4 29.Rd7+)). [g:d1-d7]}
+key: Trade the active enemy rook, then use the open file yourself.
+
+#### CARD rooks-1 | r3r1k1/6p1/p1R4p/1p1Rp3/2n1P3/2p2P2/2P2BPP/6K1 b - - 5 31 | src=game:187052807740-62
+sol: Rec8
+why: You challenge the active rook on c6, and your other rook keeps guarding the pawn on a6. Behind the trades your pawn on c3 is strong.
+wrong: Rac8 | ((31...Rac8 32.Rxa6)) The wrong rook: a6 was guarded from a8, and now it falls.
+
+#### JUDGE rooks-2 | 4rk2/p3n1pp/1p2Q1b1/3p4/3P4/P1qB4/2P2P1p/4RR1K w - - 4 26 | move=Kxh2 | verdict=blunder | src=game:186486819486-51
+refute: Nf5 Qxd5 Rxe1
+why: The knight steps off the e-file, so the rook on e8 attacks your queen. The queen moves, and the rook takes over the file. First fight for the file with ((26.Re3)); the pawn on h2 can wait.
+
+#### MINE tq | kind=finish | n=5
+
+### LESSON levers | Pawn moves that open the game
+goal: Use a pawn to open lines when your pieces are ready.
+rule: If your pieces stand better, attack the enemy pawns with a pawn and open the position.
+> Pieces need open lines, and only pawns can open them. When your pieces are ready and the enemy's are not, look for a pawn move that hits a pawn or a piece. Check it even if it seems to lose a pawn.
+
+#### EX levers-a | r1b2rk1/pp1pbpp1/1q2pn1p/8/2BpP3/1P1P1N2/P1PN1PPP/R2QK2R b KQ - 1 11 | src=game:166024223244-22
+> Your game against AgapelosLiberty, 16 Mar 2026. White has not castled. You played ((11...Bb4)).
+11... d5! {The pawn hits the bishop on c4 and the pawn on e4 at once. White's king is still in the middle, so open lines help you. [g:d7-d5] [r:c4] [r:e4]} 12. e5 Nd7 13. O-O dxc4 14. bxc4 {You won a piece for a pawn.}
+key: When the enemy king is still in the middle, look for a pawn move that opens the centre.
+
+#### JUDGE levers-1 | 6k1/1p3p1p/q3p1pP/1b1p4/p2r4/2P1P3/PPQN1PP1/1K5R w - - 0 29 | move=cxd4 | verdict=blunder | src=game:190021979230-57
+refute: Bd3
+why: The bishop pins your queen to your king. The pawn move ((29.c4)) is much better: it blocks the bishop first, and your pawn on e3 still attacks the rook.
+
+#### JUDGE levers-2 | 2r2rk1/p4pp1/4p1b1/3p4/6P1/2NPK3/PP5R/R7 b - - 0 23 | move=d4+ | verdict=safe | src=game:166040163292-46
+why: You give one pawn to open the d-file towards White's king: ((23...d4+ 24.Kxd4 Rfd8+ 25.Ke3 Rxd3+)). You win the pawn back, and your rooks and bishop attack.
+
+#### CARD levers-3 | 3r3r/1pn1n1bb/p2kP1p1/2pp1p2/Q1P5/5N2/PP5P/2KRR3 w - - 1 24 | src=game:189911772312-47
+sol: b4
+why: Black's king stands in the middle behind two pawns. The push attacks c5, the pawn that shields it, and opens the position around the king.
+wrong: Qa5 | ((24.Qa5 Kc6)) The king steps away and Black's pawns still hold the centre.
+wrong: cxd5 | ((24.cxd5 Ncxd5)) The knight takes back and stands well in front of the king.
+
+### LESSON trapped | The piece with no way out
+goal: Spot an enemy piece that has run out of squares.
+rule: When an enemy piece stands deep in your camp, count its safe squares before anything else.
+> A piece that comes too far can get stuck. Count where it can go. If the answer is nothing, or almost nothing, you do not need a combination. One quiet move that attacks it is enough.
+
+#### EX trapped-a | r4r2/p1p3pk/3p1pbp/2p5/PP1NPRPq/3P3P/2PQ2K1/R7 w - - 0 23 | src=game:164970146112-45
+> Your game against albert_sebastian, 20 Feb 2026. The black queen stands on h4. You took a pawn with ((23.bxc5)).
+23. Nf3! {Count the safe squares of the queen on h4: there are none. The knight attacks it. [g:d4-f3] [r:h4]} Qg5 24. Nxg5+ {The queen is lost for a knight.} fxg5 25. Rxf8 Rxf8 26. bxc5 dxc5
+key: Count the safe squares of the enemy queen every time it comes close.
+
+#### JUDGE trapped-1 | 1r4k1/pppnqp1p/3p2pQ/8/2PPr3/P4P1P/1P1RB1P1/4K2R b K - 0 18 | move=Rh4 | verdict=safe | src=game:164993894354-36
+why: Your rook looks loose, but your queen guards it. The white queen on h6 has no safe square left, so White must give it up for the rook.
+
+#### MINE tq | kind=take | n=4
+
+#### MINE tq | kind=defend | n=4
+
+### LESSON king | Wake up your king
+goal: Use the king as a fighting piece once the queens are gone.
+rule: When few pieces are left, ask where your king is needed and walk there first.
+> With queens on the board your king hides. When only a few pieces are left, it becomes one of your strongest pieces. Before you push a pawn, ask if a king move does more. A pawn move can never be taken back.
+
+#### EX king-a | 8/1p3p2/4ppp1/1P3k2/P4P2/6P1/3K4/8 b - - 0 35 | src=game:188725341814-70
+> Your game against taisirRT, 4 Dec 2026. You pushed ((35...e5)) and lost, because White's pawns on the left were faster.
+35... Ke4! {The king goes round towards the white pawns on a4 and b5. From here it can reach d5 in one step. [g:f5-e4] [g:e4-d5]} 36. Kc3 Kd5 37. Kb4 {Now your king stops White's pawns, and your own extra pawn can move.}
+key: Bring the king to the enemy passed pawns first, then push your own.
+
+#### CARD king-1 | 8/8/2p1p1k1/1pB1P1b1/p2P4/P1P5/1P5K/8 b - - 0 48 | src=game:146784775886-96
+sol: Kf5 Kg3 Ke4
+why: Your king walks in through the light squares, where White's bishop cannot stop it. The pawns on the left are the target.
+wrong: Bc1 | ((48...Bc1 49.Kg3 Bxb2 50.Bb4)) Your bishop is locked in and your king is still far away.
+wrong: Bd2 | ((48...Bd2 49.Kg3)) The bishop alone cannot win the pawns. The king has to come.
+wrong: Bf4+ | ((48...Bf4+ 49.Kg2)) The check gains nothing. White's king steps closer, and yours has not moved.
+
+#### CARD king-2 | 8/1p5p/6p1/p7/5PP1/k7/2K5/8 b - - 0 37 | src=game:166194840198-74
+sol: Kb4
+why: Go back at once: White's pawns on the right can run, and your king can still catch them. Your own pawns will wait.
+wrong: b5 | ((37...b5 38.f5)) Now it is a race, and you give away most of your advantage.
+
+#### MINE tq | kind=finish | n=4

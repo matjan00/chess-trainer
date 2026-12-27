@@ -93,6 +93,8 @@
         if (!kids) continue;                       // outside the course (may transpose back later)
         const nx = pg.steps[i + 1];
         const sans = [...new Set(kids.map(id => c.nodes[id].san))];
+        // the opponent only changed the move order: the game comes back to a course position later, so it has not left yet
+        if (!s.mine && pg.steps.slice(i + 1, i + 7).some(q => afterKeys(c).has(q.after))) continue;
         const fine = s.mine && kids.some(id => (c.nodes[id].alts || []).some(a => norm(a.san) === norm(s.san)));
         dev = { i, ply: i + 1, by: s.mine ? 'me' : 'opp', san: s.san, key: s.key, fen: s.fen, kids, courseSans: sans, fine, loss: s.loss, next: nx?.san, nextBest: nx?.best };
         state = 'dev'; break;
@@ -179,7 +181,7 @@
       <div class="card o2s-sum"><p><b>${ent} of your ${an.total}</b> ${col} games started in this course. On average you stay in the course for <b>${avg.toFixed(1)} moves</b>.
         ${nLeft ? `You left it with a move that is not in the course in <b>${nLeft}</b> of them.` : 'You always followed the course when it was your move.'}</p></div>
       <h3 class="o2s-h">Where you leave the course</h3>
-      ${left.length || fine.length ? `<p class="small muted">Positions where your move was not the course move. "Fix it" replays your game up to there and you play the course move.</p>
+      ${left.length || fine.length ? `<p class="small muted">Positions where your move was not the course move. "Fix it" replays your game up to there and you play the course move. After that it comes back in your daily reviews.</p>
         <div class="o2s-list">${left.slice(0, sh.dev).map(devRow).join('') || '<p class="muted small">Nothing here: every time you left the course, your move was a fine alternative.</p>'}</div>
         ${left.length > sh.dev ? `<button class="btn" data-s="more" data-w="dev">Show ${left.length - sh.dev} more</button>` : ''}
         ${fine.length ? `<details class="o2s-fine"><summary>${plural(fine.length, 'position')} where your move was fine (not counted as a mistake)</summary><div class="o2s-list">${fine.map(devRow).join('')}</div></details>` : ''}`
@@ -233,7 +235,12 @@
       fen: from ? steps[from].fen : null, startPly: from, back: () => O2.show('course', c.id),
       intro: `Your game against ${g0.opp || 'an opponent'}${from ? ` (from move ${Math.ceil((from + 1) / 2)})` : ''}. The moves are replayed; then it is your turn where you left the course.`,
       moves,
-      onDone: r => { H().record('o2g', `${c.id}/${x.pg.id}`, { ok: 1, w: r.wrong ? 1 : 0 }); H().onChange?.(); } });
+      onDone: r => {
+        H().record('o2g', `${c.id}/${x.pg.id}`, { ok: 1, w: r.wrong ? 1 : 0 });
+        const last = Math.max(...g.games.map(y => y.pg.end * 1000)), due = O2.srs.fix(c, d.kids, last);   // the newest game that left here
+        H().onChange?.();
+        return due ? `This move is now in your daily reviews. It comes back ${O2.srs.whenText(due)}.` : '';
+      } });
   }
 
   /* ================================================================ F. Statistics */
