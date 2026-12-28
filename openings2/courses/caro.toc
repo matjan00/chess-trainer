@@ -1,0 +1,77 @@
+# How the Caro-Kann course is laid out in the app (see openings2/tools/toc.py). The moves and notes live in caro.txt.
+
+quick: The 10 set-ups White plays most, only the first 6 to 8 moves of each. Learn this chapter first: then you have a good answer ready in most games. The later chapters continue the same lines.
+q: ex-nf3@16 | Exchange with Nf3: pin the knight | The Exchange you meet most. Knights out, bishop to g4, then ...e6. Remember: ...Nf6, ...Nc6, ...Bg4, and keep the pin with ...Bh5.
+q: ex-nf3-nc3@14 | Exchange with Nc3: take on f3 | White develops the queen's knight. Pin with ...Bg4, and when h3 comes, take on f3. Remember: ...Nf6, ...Bg4, ...Bxf3, ...Nc6, and d4 is weak.
+q: ex-main@12 | Exchange with 4.Bd3: queen to c7 | Your queen on c7 stops White's bishop from reaching f4. Remember: ...Nc6, ...Qc7, ...Bg4, and only then ...e6 or ...e5.
+q: bd3@16 | Advance with 4.Bd3: swap, then ...Qb6 | White pushes to e5 and offers a bishop swap. Take it, then attack d4 with everything. Remember: ...Bf5, ...Bxd3, ...e6, ...c5, ...Nc6, ...Qb6.
+q: nf3-bd3@14 | Advance with 4.Nf3: ...e6, swap, ...c5 | White develops and offers a bishop swap. Your bishop is already out, so close the door with ...e6, take on d3 and hit d4. Remember: ...e6, ...Bxd3, ...c5, ...Nd7.
+q: nf3-e5@14 | 2.Nf3 with 3.e5: bishop to g4 | The knight is already on f3, so pin it: your bishop goes to g4, not f5. Remember: ...Bg4, ...e6, ...c5, swap on d4, swap bishops.
+q: cl-main@14 | Classical: give the bishop a home | Take on e4, attack the knight, and when the h-pawn comes play ...h6. Remember: ...dxe4, ...Bf5, ...Bg6, ...h6, ...Nd7.
+q: bc4@14 | 2.Bc4: gain time in the centre | Hit the bishop with ...d5 and develop. Remember: ...d5, ...cxd5, ...Nc6, ...Bf5 before ...e6, then ...Be7.
+q: tk-main@12 | Two Knights: pin, then take on f3 | White develops both knights. Pin with ...Bg4, and when h3 comes, take. Remember: ...Bg4, ...Bxf3, ...e6, ...Nf6.
+q: panov-main@14 | Panov, 4.c4: knight to d5 | White hits d5 with the c-pawn and ends up with a lonely pawn on d4. Remember: ...Nf6, ...e6, ...Bb4, ...Nxd5.
+
+part: White plays 2.d4 d5
+## exchange | Exchange: 3.exd5 cxd5 | ex-main@6
+> A calm position with one open file each. Bring both knights out and the bishop to g4 or f5, then ...e6 and ...Bd6. Block a check on b5 with the bishop while it is still on c8, with the knight once it has left.
+ex-nf3 | Nf3 and Bd3: the pin on g4
+ex-nf3-nc3 | Nf3 and Nc3: take on f3, attack d4
+ex-main | 4.Bd3: queen to c7, bishop to g4
+ex-h3 | 4.Bd3 and 6.h3: put the bishop on g7
+ex-nc3 | 4.Nc3 and 5.Bf4: stop Nb5 with ...a6
+nf3-bb5 | Early check on b5
+## adv | Advance, 3.e5: quiet lines | bd3@6
+> White takes space with the e-pawn. Your bishop comes out to f5 before ...e6, so it is not locked in. Then attack d4, the base of White's pawn chain, with ...c5, ...Nc6 and ...Qb6.
+bd3 | 4.Bd3: swap bishops, queen to a6
+short-main | Short system: White castles
+nf3-bd3 | 4.Nf3 and 5.Bd3: swap and hit d4
+short-c3 | 5.c3: queen to b6, then ...c4
+short-be3 | Short system with 6.Be3: the sharp test
+nd2 | 4.Nd2: win the c5 pawn back
+h3 | 4.h3: White prepares g4
+## advx | Advance, 3.e5: White attacks | g4@6
+> White pushes pawns at your bishop or hits the centre at once. Two rules help most: answer h4 with ...h5, and answer an early g4 with ...Be4. Then break with ...c5 as usual.
+g4 | 4.g4: bishop to e4
+h4 | 4.h4: stop the pawn with ...h5
+c4 | 4.c4: keep the centre with ...e6
+nc3-bd3 | 4.Nc3 and 5.Bd3: knight to e7
+nc3-g4 | 4.Nc3 and 5.g4: the sharpest line
+nc3-quiet | 4.Nc3 and 5.Nf3: White just develops
+## classical | Classical: 3.Nc3 dxe4 4.Nxe4 Bf5 | cl-main@8
+> White guards e4 with a knight, so take the pawn and bring the bishop out with a threat. When the h-pawn comes, ...h6 gives the bishop a home on h7. Then ...Nd7, ...Ngf6, ...e6 and castle. 3.Nd2 leads to the same position.
+cl-main | 6.h4: the main line
+cl-nf3 | 6.Nf3: no pawn attack
+cl-bc4 | 6.Bc4: watch the e6 square
+cl-bd3 | 5.Bd3: take the d4 pawn
+cl-bf4 | Main line with 11.Bf4: check on a5
+cl-bd3-oo | 5.Bd3 and 7.O-O: trade queens a pawn up
+## panov | Panov: White plays c4 | panov-main@7
+> White hits d5 with the c-pawn. When White ends up with a lonely pawn on d4, put a knight on d5 in front of it and trade pieces. After 2.c4 with two swaps on d5, win the pawn back with the knight.
+panov-main | 7.cxd5: the lonely d4 pawn
+panov-bd3 | 7.Bd3: take on c4, bishop to b7
+c4-accel | 2.c4: White swaps twice on d5
+
+part: White waits with d4
+## nf3 | 2.Nf3 without the exchange | nf3-e5@4
+> White's knight is already on f3 when the e-pawn moves up, so your bishop goes to g4 and pins it. The rest is your normal Advance plan: ...e6, ...c5 and pressure on d4. After 3.exd5 you are in the Exchange chapter.
+nf3-e5 | 3.e5 and 5.Be2: swap bishops
+nf3-e5-h3 | 3.e5 and 5.h3: take the knight
+nf3-d3 | 3.d3: trade queens
+nf3-e5-h3p | 3.e5 and 6.h3: the d4 pawn falls
+nf3-c3 | 3.c3: a free pawn on e4
+## bc4 | 2.Bc4: the early bishop | bc4@3
+> White aims at f7. Answer ...d5 at once: White swaps, and the bishop has to move again. You develop with an extra move and a comfortable game.
+bc4 | 4.Bb3: bishop to f5 before ...e6
+bc4-bb5 | 4.Bb5+: block with the bishop
+## knights | Two Knights: 2.Nc3 and 3.Nf3 | tk-main@5
+> White develops both knights, so pin with ...Bg4. When h3 comes at once, take on f3, because ...Bh5 runs into a check on b5. If White's bishop is already on e2 you may keep the pin.
+tk-main | 4.h3: take on f3
+tk-be2 | 4.Be2: keep the pin
+tk-exd5 | 4.exd5: an Exchange with your bishop out
+## side | Rare tries: 3.f3, 2.Qf3 and 2.f4 | fantasy@5
+> Three rare set-ups with no common plan. Learn each as a small story of its own. One idea repeats: take the centre with ...d5 and develop with gain of time.
+fantasy | Fantasy, 3.f3: pin with ...Bb4
+qf3 | 2.Qf3: attack the queen
+f4 | 2.f4: an Advance with a pawn on f4
+qf3-d4 | 2.Qf3 and 3.d4: take on e4

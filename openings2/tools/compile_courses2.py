@@ -15,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ROOT, COURSES_DIR, REPORTS_DIR, Evals, STD_DEPTH, FINAL_DEPTH, clamp, explorer, stat_for, pos_key
 import course_format as cf
 import verify_course as vc
+import toc
 
 
 def build_course(c, res, ev, depth, draft):
@@ -194,7 +195,7 @@ def main(argv=None):
             if nf and not a.force:
                 print(f"{c.id}: {nf} FAIL - not compiled (see {rdir / (c.id + '.verify.txt')}; --force builds a draft)", file=sys.stderr)
                 bad += 1; continue
-            existing[c.id] = build_course(c, res, ev, a.depth, draft=bool(nf))
+            existing[c.id] = toc.apply_file(build_course(c, res, ev, a.depth, draft=bool(nf)), Path(p).parent)
             print(f"{c.id}: compiled{' as DRAFT (' + str(nf) + ' FAIL)' if nf else ''}: {len(c.lines)} lines, "
                   f"{len(existing[c.id]['nodes'])} nodes, {len(existing[c.id]['cards'])} cards")
     finally:

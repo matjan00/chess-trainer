@@ -9,6 +9,7 @@ Python 3.12 with `python-chess`; Stockfish is found with `engine_path.find_engin
 | `verify_course.py` | all checks Q1-Q20 of BLUEPRINT section 1; writes `openings2/reports/<id>.verify.txt` |
 | `compile_courses2.py` | verifier + `data/courses2.json` (section 3) |
 | `sfq.py` | quick engine look-up for writers (top moves, loss, Lichess share, your games) |
+| `toc.py` | reads `openings2/courses/<id>.toc` (chapters, order, line names, Quickstart) and applies it to the compiled course; used by `compile_courses2.py` |
 | `game_probe.py` | what you and your opponents played in a course's positions |
 | `common.py` | shared: cached Stockfish (`Evals`), posKey, explorer stats, games index |
 | `tests/` | `python -m unittest discover -s openings2/tools/tests -v` (fixture + seeded faults) |

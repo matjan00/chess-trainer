@@ -46,7 +46,7 @@ const ctx = {
 ctx.window.document = ctx.document;
 vm.createContext(ctx);
 vm.runInContext(read('docs/vendor/chess.min.js') + ';this.Chess = Chess;', ctx);
-vm.runInContext("window.O4Road = O4Road; window.O4RoadUI = O4RoadUI;", Object.assign(ctx, { O4Road: require('../../ui/o4road.js'), O4RoadUI: require('../../ui/o4roadui.js') })); vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
+ctx.window.O5Course = require('../../ui/o5course.js'); vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
 const O2 = ctx.O2, Chess = ctx.Chess;
 
 let boards = [];
@@ -107,8 +107,8 @@ async function drive(lineId) {
 }
 async function driveUntil(lineId, cond, n = 3000) { for (let i = 0; i < n && !cond(); i++) await drive(lineId); return cond(); }
 const q2Options = () => [...panel().matchAll(/data-q2="(\d+)">([^<]*)</g)].map(m => [+m[1], m[2]]);
-// the road opens one stop at a time: mark every stop before `id` as learned and passed (sticky p) so `id` is the open stop
-function openTo(id) { for (const s of O2.srs.roadOf(C).stops) { if (s.lineId === id) break; progress.o2l[key(s.lineId)] = { ...(progress.o2l[key(s.lineId)] || { done: 1 }), done: 1, p: '2000-01-01' }; } O2.refresh(); }
+// every line is open (no locks since 2026-12-28); only the screen is refreshed
+function openTo() { O2.refresh(); }
 
 (async () => {
   // ---------- 1. namespace
@@ -128,7 +128,7 @@ function openTo(id) { for (const s of O2.srs.roadOf(C).stops) { if (s.lineId ===
   ok('streak restarts for v3 (old o2d keys ignored)', (() => { const d = new Date(O2.now()); const y = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); progress.o2d[y] = { rev: 5 }; return O2.dayPointKey() === '3:' + y && !!progress.o2d['3:' + y]; })());
   ok('dayPointKey has the prefix', O2.dayPointKey().startsWith('3:'));
 
-  // ---------- 2-3. (old unlock rules + nextLine order removed 2026-12-17: the road has one rule, tested in road_check.js)
+  // ---------- 2-3. (unlock rules removed 2026-12-28: every line is open; order and numbers are tested in course_check.js)
 
   // ---------- 4. review Q1 trigger condition
   const trigStep = C.seq['cl-main'].find(s => s.n.trig), plain = C.seq['cl-main'].find(s => s.n.mine && !s.n.trig);
@@ -245,7 +245,7 @@ function openTo(id) { for (const s of O2.srs.roadOf(C).stops) { if (s.lineId ===
       await drive('adv-h4');
     }
     ok('branch learn: finished (line learned)', saw.learned, fbText().slice(0, 150));
-    ok('branch learn: pause card text', /Same as <\/?[^>]*>?.*Advance: 3\.\.\.Bf5 and \.\.\.c5 until here/.test(saw.pauseHtml || '') || /Same as Advance: 3\.\.\.Bf5 and \.\.\.c5 until here/.test(saw.pauseHtml || ''), saw.pauseHtml);
+    ok('branch learn: pause card text', /Same as <\/?[^>]*>?.*Advance: 3\.\.\.Bf5 and \.\.\.c5 until here/.test(saw.pauseHtml || '') || /Same as [\d. ]*Advance: 3\.\.\.Bf5 and \.\.\.c5 until here/.test(saw.pauseHtml || ''), saw.pauseHtml);
     ok('branch learn: "Now White plays 4.h4 instead of 4.Nf3"', /Now White plays <b>4\.h4<\/b> instead of <b>4\.Nf3<\/b>/.test(saw.pauseHtml || ''), saw.pauseHtml);
     ok('branch learn: parent position as a mini board with the changed squares', /data-mini="[^"]+"/.test(saw.pauseHtml || '') && /data-shapes="g:g1 g:f3"/.test(saw.pauseHtml || ''), saw.pauseHtml);
     ok('branch learn: shared start was shown before the pause (6 moves) and the split move played', C.seq['adv-h4'].slice(0, 7).every(s => true) && saw.pauseFen && posOf(saw.pauseFen) === posOf(C.seq['adv-h4'][6].after), saw.pauseFen);
@@ -281,8 +281,7 @@ function openTo(id) { for (const s of O2.srs.roadOf(C).stops) { if (s.lineId ===
   { O2.show('course', C.id); await tick(3);
     const html = $('#o2-tab').innerHTML;
     ok('course screen renders (no errors)', !errors.length, errors.join(' | '));
-    ok('road: renders stops, locked ones with a reason', /o4-/.test(html) && /Opens (after|when)/.test(html));
-    ok('road: no Learn anyway', !/Learn anyway/.test(html));
+    ok('chapters: one button per chapter, nothing locked', (html.match(/data-act="chapter"/g) || []).length === C.chapters.length && !/lock/i.test(html));
     store.set('o2tab.' + C.id, 'ideas'); O2.show('course', C.id); await tick(3);
     const ih = $('#o2-tab').innerHTML;
     ok('Ideas tab: Rule book listed', /Rule book/.test(ih) && (ih.match(/data-rule="/g) || []).length === C.rules.length, (ih.match(/data-rule="/g) || []).length);

@@ -157,7 +157,7 @@ const O2 = (() => {
     c.orderIdx = new Map(c.order.map((id, i) => [id, i]));
     c.chOf = new Map(); c.chapters.forEach(ch => ch.lines.forEach(id => c.chOf.set(id, ch)));
     c.rulesById = new Map((c.rules || []).map(r => [r.id, r]));
-    // learning order of a v3 course (trunks first, branches after their parent); old courses: the order of the chapters
+    // learning order = reading order (Quickstart, then chapter by chapter; openings2/courses/<id>.toc)
     c.learnOrder = [...(c.learn || []), ...c.order].filter((id, i, a) => c.lineById.has(id) && a.indexOf(id) === i);
     c.seq = {}; c.children = new Map(); c.linesOf = new Map();
     for (const l of c.lines) {
@@ -188,48 +188,21 @@ const O2 = (() => {
       c.cardById = new Map(c.cards.map(k => [k.id, k]));
       for (const l of c.lines) l.mine = l.idea ? [] : l.mine.filter(s => c.cardById.has(s.id));
     }
-    if (c.ver === 3) importanceOrder(c);
+    c.num = O5().numbers(c);
   }
-  /* Learning order by importance (user 2026-12-04): how often you get into each line. For a branch that is the position where it leaves its
-     parent; for a trunk (or a line without a parent) the first position no other family shares. Frequency = Lichess 1200-1600 move shares
-     multiplied along the way, averaged with your own games when you have 10+ games with this colour. A parent always comes before its branches.
-     c.imp: line id -> frequency (0..1); c.learnOrder: the order; c.num: line id -> its number (1 = learn first). Progress is not touched. */
-  let myPos = null;
-  function myPositions() {
-    if (myPos) return myPos;
-    myPos = { white: new Map(), black: new Map(), n: { white: 0, black: 0 } };
+  const O5 = () => (typeof window !== 'undefined' && window.O5Course) || globalThis.O5Course;   // o5course.js (looked up when used)
+  /** how many of your own games went into each chapter: the last position of a game that only one chapter has decides */
+  function ownGames(c) {
+    if (c._games) return c._games;
+    const at = new Map(), out = c._games = new Map();
+    for (const l of c.lines) if (!l.quick) for (const s of c.seq[l.id]) { const k = posKey(s.after), ch = c.chOf.get(l.id).id; at.set(k, at.has(k) && at.get(k) !== ch ? '' : ch); }
     for (const g of H.games || []) {
-      const side = g.color === 'black' ? 'black' : g.color === 'white' ? 'white' : null; if (!side) continue;
-      myPos.n[side]++;
-      const b = new Chess(), seen = new Set();
-      for (const p of (g.plies || []).slice(0, 30)) { if (!b.move(p.san, { sloppy: true })) break; seen.add(posKey(b.fen())); }
-      for (const k of seen) myPos[side].set(k, (myPos[side].get(k) || 0) + 1);
+      if (g.color !== c.side) continue;
+      const b = new Chess(); let ch = '';
+      for (const p of (g.plies || []).slice(0, 30)) { if (!b.move(p.san, { sloppy: true })) break; ch = at.get(posKey(b.fen())) || ch; }
+      if (ch) out.set(ch, (out.get(ch) || 0) + 1);
     }
-    return myPos;
-  }
-  const effParent = (c, l) => { let p = l.parent && c.lineById.get(l.parent); while (p?.idea) p = p.parent && c.lineById.get(p.parent); return p || null; };
-  function importanceOrder(c) {
-    const real = c.lines.filter(l => !l.idea), root = l => { let r = l, p; while ((p = effParent(c, r))) r = p; return r.id; };
-    const fam = new Map(real.map(l => [l.id, root(l)])); c.fam = fam;
-    const mp = myPositions(), mine = mp[c.side], nMine = mp.n[c.side] || 0;
-    c.imp = new Map();
-    for (const l of real) {
-      let i;
-      if (l.parent && l.split != null) i = l.split;
-      else {
-        const outside = new Set(); for (const o of real) if (fam.get(o.id) !== fam.get(l.id)) o.nodes.forEach(x => outside.add(x));
-        i = l.nodes.findIndex(x => !outside.has(x)); if (i < 0) i = l.nodes.length - 1;
-      }
-      const seq = c.seq[l.id]; i = Math.min(i, seq.length - 1);
-      let r = 1;
-      for (const s of seq.slice(0, i + 1)) if (!s.n.mine) { const sh = s.n.st?.share; r *= sh != null ? sh : 0.02; }
-      if (nMine >= 10 && seq[i]) r = (r + (mine?.get(posKey(seq[i].after)) || 0) / nMine) / 2;
-      c.imp.set(l.id, r);
-    }
-    const order = [], add = l => { if (order.includes(l.id)) return; const p = effParent(c, l); if (p) add(p); order.push(l.id); };
-    real.slice().sort((a, b) => c.imp.get(b.id) - c.imp.get(a.id)).forEach(add);
-    c.learnOrder = [...order, ...c.order.filter(id => !order.includes(id))];
-    c.num = new Map(order.map((id, i) => [id, i + 1]));
+    return out;
   }
 
   /* ---------------------------------------------------------------- SRS (BLUEPRINT section 4) */
@@ -246,7 +219,7 @@ const O2 = (() => {
   const isDue = s => !!s && s.due <= endOfDay();
   const isDifficult = s => !!s && ((s.w || 0) >= 2 || ((s.n || 0) >= 3 && (s.w || 0) / s.n >= 0.34));
   const isLapse = s => !!s && (s.n || 0) > 0 && (s.s || 0) === 0;   // the last scored answer was a miss
-  function put(kind, id, v) { const { t, ...rest } = v; H.record(kind, id, rest); roadCache = new Map(); }
+  function put(kind, id, v) { const { t, ...rest } = v; H.record(kind, id, rest); models = new Map(); }
   /* missed moves per calendar day (overdue ones count for today) */
   function lapsesByDay() {
     const m = new Map(), e = endOfDay(), today = dayKey();
@@ -382,7 +355,9 @@ const O2 = (() => {
     put('o2c', ckey(c, id), v); loadReset();
     return v.due;
   }
-  const lineLearned = (c, l) => !!H.progress.o2l[ckey(c, l.id)];
+  /** learned = you finished its Learn, or every move of it is already in your reviews through other lines (e.g. the short Quickstart version of
+      a line you know). A move that only came in through "Fix it" (fx) was never taught, so it does not count. */
+  const lineLearned = (c, l) => !!H.progress.o2l[ckey(c, l.id)] || (l.mine.length > 0 && l.mine.every(s => { const k = srsGet(c, s.id); return k && !k.fx; }));
   function lineInfo(c, l) {
     const sts = l.mine.map(s => srsGet(c, s.id));
     const learned = lineLearned(c, l);
@@ -406,59 +381,34 @@ const O2 = (() => {
     for (const id of c.order) { const t = H.progress.o2l[ckey(c, id)]?.t || 0; if (t > last) last = t; }
     return { total: c.cards.length, fresh, learning, mature, due, last, learnedLines, lines: real.length };
   }
-  /* THE ROAD (user 2026-12-17, road/PLAN.md): one straight road per course, branch by branch (O4Road.roadOrder). ONE unlock rule:
-     the next stop opens when the stop before it was learned and later reviewed right on a later day (sticky). The order is frozen the
-     first time you learn a line in the course (o2l key '_road' keeps the importance numbers), so new games never reshuffle the road. */
-  const RD = new Proxy({}, { get: (_, k) => ((typeof window !== 'undefined' && window.O4Road) || globalThis.O4Road)[k] });   // looked up when used (tests load o2core first)
-  const ioOf = c => c._io || (c._io = { card: id => srsGet(c, id), learned: id => H.progress.o2l[ckey(c, id)] || null });
-  function freezeRoad(c) {
-    const r = H.progress.o2l?.[ckey(c, '_road')];
-    const key = r?.imp ? JSON.stringify(r.imp) : '';
-    if (c._roadKey === key) return;
-    c._roadKey = key; c.roadImp = key ? new Map(Object.entries(r.imp)) : null;
-  }
-  function saveRoad(c) {
-    if (H.progress.o2l[ckey(c, '_road')]?.imp || !c.imp) return;
-    put('o2l', ckey(c, '_road'), { imp: Object.fromEntries(c.imp) });
-    freezeRoad(c);
-  }
-  let roadCache = new Map(), roadCacheDay = '';
-  const roadOf = c => {
-    const dk = dayKey(); if (dk !== roadCacheDay) { roadCache = new Map(); roadCacheDay = dk; }
-    freezeRoad(c);
-    let m = roadCache.get(c); if (!m) { m = RD.roadModel(c, ioOf(c), now()); roadCache.set(c, m); }
+  /* THE COURSE (user 2026-12-28: "just like a Chessable course"): numbered chapters, every line open, one suggested next line (reading order).
+     Replaced the road of 2026-12-17 (one line at a time, locked until the last one was reviewed); its marks in o2l (p, _road) are ignored. */
+  let models = new Map(), modelDay = '';
+  const modelOf = c => {
+    const dk = dayKey(); if (dk !== modelDay) { models = new Map(); modelDay = dk; }
+    let m = models.get(c);
+    if (!m) {
+      m = O5().model(c, { info: l => lineInfo(c, l), games: ownGames(c), dueIn: ch => dueInChapter(c, ch).length });
+      for (const ch of m.chapters) { const b = new Chess(); for (const id of c.chapters[ch.i].board || []) b.move(c.nodes[id].san, { sloppy: true }); ch.fen = b.fen(); }
+      m.due = courseInfo(c).due;
+      models.set(c, m);
+    }
     return m;
   };
-  /** road index of a line (Infinity when it is not on the road) */
-  const roadIdx = (c, id) => { const i = roadOf(c).stops.findIndex(x => x.lineId === id); return i < 0 ? Infinity : i; };
-  /** the open stop of the road (or null) */
-  const nextLine = c => { const s = roadOf(c).stops.find(x => x.state === 'open'); return s ? c.lineById.get(s.lineId) : null; };
-  /** a stop's lock: null when open/done, else {kind:'road', text} */
-  function lockInfo(c, l) {
-    if (l.idea) return null; freezeRoad(c);
-    const st = roadOf(c).stops.find(x => x.lineId === l.id);
-    return st && st.state === 'locked' ? { kind: 'road', text: st.reason || 'Locked' } : null;
+  const rank = (c, id) => { const i = c.learnOrder.indexOf(id); return i < 0 ? Infinity : i; };
+  /** the suggested next line: the first one in reading order you have not learned (or null) */
+  const nextLine = c => { const n = modelOf(c).next; return n ? c.lineById.get(n.id) : null; };
+  const lineName = (c, l) => `${c.num.get(l.id) || ''} ${l.title}`.trim();
+  /** the due moves of the lines you learned in a chapter, each move once */
+  function dueInChapter(c, ch) {
+    const ids = new Set();
+    for (const id of ch.lines) { const l = c.lineById.get(id); if (l && !l.idea && lineLearned(c, l)) l.mine.forEach(s => { if (isDue(srsGet(c, s.id))) ids.add(s.id); }); }
+    return [...ids];
   }
-  /** kept for old callers: null when a stop is open to learn, else the reason the next stop waits */
-  function gate(c) {
-    if (nextLine(c)) return null;
-    const m = roadOf(c), s = m.next != null ? m.stops[m.next] : null;
-    return s && s.state === 'locked' ? { kind: 'road', text: s.reason } : null;
-  }
+  /** lines learned today, all courses (new lines stick better a few at a time) */
+  const NEW_PER_DAY = 2;
+  const learnedToday = () => Object.entries(H.progress.o2l || {}).filter(([k, v]) => liveKey(k) && v.done && v.at && dayKey(v.at) === dayKey()).length;
   const minBox = (c, l) => l.mine.length ? Math.min(...l.mine.map(s => srsGet(c, s.id)?.lv || 0)) : 0;
-  /** after a scored review answer: mark every learned line holding this card that now passes (sticky 'p' on its o2l row) */
-  function markPassed(c, cardId) {
-    const io = ioOf(c), t = now();
-    for (const id of c.linesOf.get(cardId) || []) {
-      const l = c.lineById.get(id); if (!l || l.idea || !lineLearned(c, l)) continue;
-      if (RD.lineJustPassed(c, l, io, t)) put('o2l', ckey(c, l.id), { ...H.progress.o2l[ckey(c, l.id)], ...RD.passMark(t) });
-    }
-  }
-  /** after load / sync: lines that pass from reviews done on another device get their mark */
-  function sweepPassed() {
-    for (const c of COURSES) { if (c.ver !== 3) continue; freezeRoad(c); const t = now();
-      for (const id of RD.linesToMark(c, ioOf(c)) || []) put('o2l', ckey(c, id), { ...H.progress.o2l[ckey(c, id)], ...RD.passMark(t) }); }
-  }
   function dueCards(cs = COURSES) {
     spreadLapses();
     const out = [];
@@ -470,6 +420,8 @@ const O2 = (() => {
     d.forEach(x => byCourse[x.c.id] = (byCourse[x.c.id] || 0) + 1);
     return { n: d.length, mins: minsFor(d.length, d.filter(x => isLapse(srsGet(x.c, x.id))).length), byCourse };
   }
+  /** the first learned line (reading order) that holds a move, else the compiler's line */
+  const askLine = (c, id) => (c.linesOf.get(id) || []).filter(x => { const l = c.lineById.get(x); return !l.idea && lineLearned(c, l); }).sort((a, b) => rank(c, a) - rank(c, b))[0] || c.cardById.get(id)?.line;
   /** cards due per day for the next `days` days; index 0 = today incl. everything overdue (app.html noteDay uses it) */
   function forecast(days = 7) {
     spreadLapses();
@@ -480,7 +432,7 @@ const O2 = (() => {
       const i = s.due <= e ? 0 : Math.ceil((s.due - e) / DAY);
       if (i >= days) continue;
       const o = out[i]; o.n++; if (isLapse(s)) o._l = (o._l || 0) + 1;
-      const ln = askLine(c, k.id) || k.line, key = c.id + '/' + ln;
+      const ln = askLine(c, k.id), key = c.id + '/' + ln;
       let it = o._m.get(key);
       if (!it) { it = { course: c.title, courseId: c.id, line: c.lineById.get(ln)?.title || '', lineId: ln, n: 0 }; o._m.set(key, it); o.items.push(it); }
       it.n++;
@@ -609,7 +561,7 @@ const O2 = (() => {
     if (which === 'course') renderCourse(curCourse);
     window.scrollTo({ top: 0 });
   }
-  function refresh() { loadReset(); spreadMemo = ''; roadCache = new Map(); try { sweepPassed(); } catch (e) { console.warn(e); } if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
+  function refresh() { loadReset(); spreadMemo = ''; models = new Map(); if (screen === 'home') renderHome(); else if (screen === 'course') renderCourse(curCourse, true); }
 
   /* ---- mini boards (thrown away on every re-render) */
   let minis = [];
@@ -638,29 +590,33 @@ const O2 = (() => {
         <p>${Object.entries(sum.byCourse).map(([id, n]) => `${esc(COURSES.find(c => c.id === id)?.title)}: ${n}`).join(' · ')}${sum.n > CAP ? ` · first ${CAP} now, then "keep going"` : ''}</p></div>
         <button class="btn primary" data-act="daily">Start review</button></div>`;
     } else {
-      const c = COURSES.find(x => nextLine(x)), l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
-      const anyLeft = COURSES.some(x => roadOf(x).doneCount < roadOf(x).total);
+      // go on in the opening you worked on last
+      const last = new Map(COURSES.map(x => [x, courseInfo(x).last]));
+      const c = COURSES.filter(x => nextLine(x)).sort((x, y) => last.get(y) - last.get(x))[0], l = c && nextLine(c), nd = nextDueAfterToday(COURSES);
+      const enough = learnedToday() >= NEW_PER_DAY;
       banner = `<div class="card o2-banner"><div><span class="eyebrow">${anyLearned ? 'Nothing to review today' : 'Start here'}</span>
-        <h3>${l ? `${anyLearned ? `Next stop in ${esc(c.title)}` : `Start with ${esc(c.title)}`}: #${roadOf(c).stops.find(x => x.lineId === l.id)?.num || ''} ${esc(l.title)}` : anyLeft ? 'New lines open after your next review' : 'All lines learned'}</h3>
-        <p>${l ? 'Each opening is one road: learn a line, get it right in the next day\'s review, and the next stop opens. ' : anyLeft ? 'Every road waits for a review: get the last line right and the next stop opens. ' : ''}${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board, then it comes back for short reviews.'}</p></div>
-        ${l ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">${anyLearned ? 'Learn it' : 'Start'}</button>` : ''}</div>`;
+        <h3>${enough ? `${learnedToday()} new lines today: that is enough` : l ? `${esc(c.title)}: learn ${esc(lineName(c, l))}` : 'All lines learned'}</h3>
+        <p>${enough ? 'Let them settle. They come back tomorrow. ' : l ? 'One or two new lines a day is plenty. ' : ''}${nd ? `Next review: ${whenText(nd)}.` : anyLearned ? '' : 'Learn a line by playing it on the board; the next day it comes back for a short review.'}</p></div>
+        ${l && !enough ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(l.id)}">${anyLearned ? 'Learn it' : 'Start'}</button>` : ''}</div>`;
     }
     const st = streak();
     box.innerHTML = `${DRAFT ? '<div class="o2-ribbon">Draft course data: lines are still being checked</div>' : ''}
-      <div class="o2-hhead"><div><h2>Openings</h2><p class="muted">Learn each line once on the board, then keep it fresh with a few moves a day.</p></div>
+      <div class="o2-hhead"><div><h2>Openings</h2><p class="muted">Each opening is a course. Start with its Quickstart, then go chapter by chapter.</p></div>
       ${st ? `<div class="o2-streak"><b>${st}</b>-day streak</div>` : ''}</div>
       ${banner}
-      ${window.O4RoadUI.renderRoadHome(COURSES.map(c => ({ ...roadOf(c), sub: c.sub || '' })), { now: now() })}
+      ${O5().homeCards(COURSES.map(modelOf))}
       <div id="o2-home-extra"></div>`;
     const extra = $('#o2-home-extra');
     homeBlocks.forEach(fn => { try { fn(extra); } catch (e) { console.warn(e); } });
   }
 
   /* ---- B. course page */
-  const TABS = [['learn', 'Road'], ['review', 'Review'], ['ideas', 'Ideas']];
+  const TABS = [['learn', 'Chapters'], ['review', 'Review'], ['ideas', 'Ideas']];
+  let curCh = null;                                    // the open chapter (its id), null = the course page
   function renderCourse(c, keepScroll) {
     if (!c) return show('home');
     clearMinis();
+    if (curCh && c.chapters.some(ch => ch.id === curCh)) return renderChapter(c, curCh, keepScroll);
     const tabs = [...TABS, ...sections.map(s => [s.id, s.label])];
     let tab = H.store.get('o2tab.' + c.id, 'learn');
     if (!tabs.some(t => t[0] === tab)) tab = 'learn';
@@ -671,25 +627,37 @@ const O2 = (() => {
       ${c.draft ? '<div class="o2-ribbon">Draft: this course has not passed all checks yet</div>' : ''}
       <div class="o2-chead">
         <div class="o2-ctitle"><span class="side-chip ${c.side}">${c.side === 'white' ? 'You play White' : 'You play Black'}</span><h2>${esc(c.title)}</h2>
-          <p class="muted">${esc(c.why || c.sub || '')}</p></div>
+          <p class="muted">${esc(c.sub || '')}</p>${c.why ? `<details class="o2-intro"><summary class="small">Why this opening</summary><p class="small">${esc(c.why)}</p></details>` : ''}</div>
         <div class="o2-cstats">${ring(i.total ? i.mature / i.total : 0, 'mature moves')}
           <div><div><b>${i.learnedLines}</b>/${i.lines} lines learned</div><div><b>${i.mature}</b> mature · <b>${i.learning}</b> learning · <b>${i.fresh}</b> new</div>${stateBar(i)}</div></div>
       </div>
       <div class="o2-cact">
         ${i.due ? `<button class="btn primary" data-act="review" data-c="${esc(c.id)}">Review ${plural(i.due, 'move')}</button>` : ''}
-        ${nl ? `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn next: #${roadOf(c).stops.find(x => x.lineId === nl.id)?.num || ''} ${esc(nl.title)}</button>` : ''}
+        ${nl ? `<button class="btn ${i.due ? '' : 'primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn ${esc(lineName(c, nl))}</button>` : ''}
+        ${i.learnedLines ? `<button class="btn" data-act="test" data-c="${esc(c.id)}">Test yourself</button>` : ''}
         <button class="btn" data-act="tree" data-c="${esc(c.id)}">Move tree</button>
       </div>
       <div class="oc-tabs" role="tablist" aria-label="Parts of this course">${tabs.map(([id, lab]) => `<button role="tab" aria-selected="${id === tab}" data-tab="${id}">${esc(lab)}</button>`).join('')}</div>
       <div id="o2-tab" role="tabpanel"></div>`;
     const panel = $('#o2-tab');
-    if (tab === 'learn') panel.innerHTML = tabLearn(c);
+    if (tab === 'learn') panel.innerHTML = O5().chapterList(modelOf(c));
     else if (tab === 'review') panel.innerHTML = tabReview(c);
     else if (tab === 'ideas') panel.innerHTML = tabIdeas(c);
     else { const s = sections.find(s => s.id === tab); try { s.render(c, panel); } catch (e) { console.warn(e); panel.textContent = 'This part could not be shown.'; } }
     drawMinis(panel);
     if (keepScroll) window.scrollTo({ top: y });
-    else if (tab === 'learn') requestAnimationFrame(() => document.getElementById(window.O4RoadUI.HERE_ID)?.scrollIntoView({ block: 'center' }));
+  }
+  function renderChapter(c, id, keepScroll) {
+    const m = modelOf(c), ch = m.chapters.find(x => x.id === id), y = window.scrollY, from = c.chapters[ch.i].board || [];
+    // the moves of a line from the chapter's position on (from move 1 when it gets there another way); the move where it splits off is bold
+    const moves = x => {
+      const l = c.lineById.get(x.id), seq = c.seq[l.id], at = !l.quick && from.every((n, k) => l.nodes[k] === n) ? from.length : 0;
+      return seq.slice(at).map((s, k) => { const t = (s.ply % 2 || !k ? plyLabel(s.ply) : '') + s.san; return at + k === l.split ? `<b>${esc(t)}</b>` : esc(t); }).join(' ');
+    };
+    const splitMove = x => { const s = c.seq[x.id][x.split]; return s ? moveLabel(s.ply, s.san) : ''; };
+    $('#o2-course').innerHTML = O5().chapterPage(m, ch, { moves, splitMove, rich, dayWord: whenText });
+    drawMinis($('#o2-course'));
+    if (keepScroll) window.scrollTo({ top: y });
   }
   function nextText(t) {
     const e = endOfDay();
@@ -697,37 +665,7 @@ const O2 = (() => {
     if (t <= e + DAY) return 'Back tomorrow';
     return `Back ${dayText(t)}`;
   }
-  const KIND = { main: 'Main', side: 'Side', punish: 'Punish' };
   const STATE = { new: 'New', learning: 'Learning', due: 'Due', known: 'Known' };
-  function reachText(r) {
-    if (r == null) return '';
-    if (r >= 0.5) return 'You will meet this in most games';
-    const n = Math.max(2, Math.round(1 / r));
-    return n > 500 ? 'Rare at your level' : `You'll meet this in about 1 game in ${n}`;
-  }
-  /** the line's tree for a chapter: trunk first, then branches under their parent (a branch whose parent is in another chapter stands at the top) */
-  function chapterTree(c, ch) {
-    const ls = ch.lines.map(id => c.lineById.get(id)).filter(Boolean), inCh = new Set(ls.map(l => l.id));
-    const rank = l => c.learnOrder.indexOf(l.id);
-    const kids = new Map(), roots = [];
-    for (const l of ls) { if (l.parent && inCh.has(l.parent) && l.parent !== l.id) { if (!kids.has(l.parent)) kids.set(l.parent, []); kids.get(l.parent).push(l); } else roots.push(l); }
-    roots.sort((a, b) => (b.trunk ? 1 : 0) - (a.trunk ? 1 : 0) || rank(a) - rank(b));
-    const out = [], seen = new Set();
-    const walk = (l, depth) => { if (seen.has(l.id)) return; seen.add(l.id); out.push({ l, depth }); (kids.get(l.id) || []).sort((a, b) => rank(a) - rank(b)).forEach(k => walk(k, depth + 1)); };
-    roots.forEach(l => walk(l, 0));
-    ls.forEach(l => walk(l, 0));
-    return out;
-  }
-  /** "leaves <parent> at <move>" for a branch */
-  function leavesText(c, l) {
-    const par = l.parent && c.lineById.get(l.parent), s = l.split != null ? c.seq[l.id][l.split] : null;
-    return par && s ? `leaves ${par.title} at ${moveLabel(s.ply, s.san)}` : '';
-  }
-  function tabLearn(c) {
-    if (c.ver !== 3) return '<p class="muted">This course has no road.</p>';
-    const exp = H.store.get('o4exp.' + c.id, []);
-    return window.O4RoadUI.renderRoad(roadOf(c), { now: now(), expand: Array.isArray(exp) ? exp : [] });
-  }
   function tabReview(c) {
     const i = courseInfo(c);
     const diff = c.cards.map(k => ({ k, s: srsGet(c, k.id) })).filter(x => isDifficult(x.s)).sort((a, b) => (b.s.w / b.s.n) - (a.s.w / a.s.n));
@@ -765,11 +703,10 @@ const O2 = (() => {
   }
   function tabIdeas(c) {
     const ideas = c.ideas || [], st = c.structures || [], rb = ruleBook(c);
-    const il = window.O4RoadUI.renderIdeaList({ courseId: c.id, lines: c.lines.filter(l => l.idea).map(l => ({ id: l.id, title: l.title, leaves: leavesText(c, l), reach: reachText(l.reach) })) });
-    if (!ideas.length && !st.length && !rb) return il || '<p class="muted">No ideas for this course yet.</p>';
+    if (!ideas.length && !st.length && !rb) return '<p class="muted">No ideas for this course yet.</p>';
     const card = (t, text, fen, sh, eyebrow) => `<div class="card o2-idea">${fen ? `<div class="o2-ideab" data-mini="${esc(fen)}" data-orient="${c.side}" data-shapes="${esc((sh || []).join(' '))}"></div>` : ''}
       <div><span class="eyebrow">${eyebrow}</span><h3>${esc(t)}</h3><p>${rich(text)}</p></div></div>`;
-    return `${il}<div class="o2-ideas">${ideas.map(x => card(x.t, x.text, x.fen, x.shapes, 'Idea')).join('')}${st.map(x => card(x.t, x.text, x.fen, x.shapes, 'Pawn structure')).join('')}</div>${rb}`;
+    return `<div class="o2-ideas">${ideas.map(x => card(x.t, x.text, x.fen, x.shapes, 'Idea')).join('')}${st.map(x => card(x.t, x.text, x.fen, x.shapes, 'Pawn structure')).join('')}</div>${rb}`;
   }
 
   /* ================================================================ C. trainer */
@@ -1109,19 +1046,19 @@ const O2 = (() => {
   /** Branch learn: the pause after the shared start. Plays the opponent's split move (if it is theirs) with its squares circled, shows
       "Same as <parent> until here..." and the parent's position as a mini board. Returns true when the split move was played here. */
   async function branchPause(c, l, par, si, seq) {
-    const s = seq[si], ps = c.seq[par.id][si], opp = c.side === 'white' ? 'Black' : 'White';
+    const s = seq[si], ps = c.seq[par.id][si], until = ps ? `Same as ${esc(lineName(c, par))} until here` : `You know the start from ${esc(lineName(c, par))}`, opp = c.side === 'white' ? 'Black' : 'White';
     let played = false;
     if (!s.n.mine) { await wait(300); playStep(s); played = true; if (s.n.c) addNote(s); P.shapes = circles([s.from, s.to]); draw(); }
     const pm = ps ? moveLabel(ps.ply, ps.san) : '', what = `${s.n.mine ? 'you play' : opp + ' plays'} <b>${esc(moveLabel(s.ply, s.san))}</b>${pm ? ` instead of <b>${esc(pm)}</b>` : ''}`;
     const mini = ps ? `<p class="small muted">${esc(par.title)}, after ${esc(pm)}:</p><div class="o2-mini2" data-mini="${esc(ps.after)}" data-orient="${c.side}" data-shapes="${esc(circles([ps.from, ps.to]).map(x => 'g:' + x.orig).join(' '))}"></div>` : '';
-    fb(`<span class="eyebrow">Same as ${esc(par.title)} until here</span><p>Now ${what}.</p>${mini}`, 'plan');
-    cap(`<span class="eyebrow">Same as ${esc(par.title)} until here</span><p class="o2-capn">Now ${what}.</p>`);
+    fb(`<span class="eyebrow">${until}</span><p>Now ${what}.</p>${mini}`, 'plan');
+    cap(`<span class="eyebrow">${until}</span><p class="o2-capn">Now ${what}.</p>`);
     clearMinis(); drawMinis($('#o2-fb'));
     await cont();
     cap(); P.shapes = []; draw();
     return played;
   }
-  /* ---- learn flow (road): plan card -> walk-through -> repeat the whole line 3 times with fading help -> finish */
+  /* ---- learn flow: plan card -> walk-through -> repeat the whole line 3 times with fading help -> finish */
   const LEARN_REPS = 3, REP_NAMES = ['with hints', 'hint only if wrong', 'on your own'], REP_HINT_MS = 2000, REP3_RETRIES = 2;
   /** three dots: reps before `rep` filled, `rep` itself highlighted (all filled when done) */
   function repDots(rep, done = false) {
@@ -1130,7 +1067,7 @@ const O2 = (() => {
   /** "It starts like <parent> and leaves it at <move>" for a branch, '' for a main line */
   function planBranchText(c, l) {
     const par = l.parent && c.lineById.get(l.parent), s = l.split != null ? c.seq[l.id]?.[l.split] : null;
-    return par && s ? `It starts like <b>${esc(par.title)}</b> and leaves it at <b>${esc(moveLabel(s.ply, s.san))}</b>.` : '';
+    return par && s ? `${l.split >= par.nodes.length ? `It goes on where <b>${esc(lineName(c, par))}</b> stops` : `It starts like <b>${esc(lineName(c, par))}</b> and leaves it`} at <b>${esc(moveLabel(s.ply, s.san))}</b>.` : '';
   }
   /** the plan card shown before any move: idea, final position (on the main board and, on desktop, as a mini board), move count */
   function learnPlanHtml(c, l, n, relearn) {
@@ -1177,24 +1114,17 @@ const O2 = (() => {
     await wait(350); chk();
     return miss;
   }
-  /** what the finish card offers next. The lead swaps this for the road's own "next stop" logic. */
-  /** after learning: the open stop (nl) or the next stop and why it still waits (nl0 + gt) */
-  function afterLearnNext(c) {
-    const nl = nextLine(c), m = roadOf(c), st = m.next != null ? m.stops[m.next] : null;
-    const nl0 = nl || (st ? c.lineById.get(st.lineId) : null), gt = !nl && st?.state === 'locked' ? { text: st.reason } : null;
-    return { nl, nl0, gt, num: st?.num };
-  }
-  const roadNum = (c, l) => roadOf(c).stops.find(x => x.lineId === l.id)?.num;
   function startLearn(c, l) {
     run(async () => {
       const chk = begin(c, 'learn', () => show('course', c.id));
       P.ctxLine = l.id;
-      const seq = c.seq[l.id], idx = c.orderIdx.get(l.id) ?? 0;
+      const seq = c.seq[l.id];
+      curCh = c.chOf.get(l.id)?.id || null;
       // moves that only came in through "Fix it" (fx) are still taught here, with the rest of the line
       let fresh = new Set(l.mine.filter(s => { const k = srsGet(c, s.id); return !k || (k.fx && !lineLearned(c, l)); }).map(s => s.id));
       const relearn = !fresh.size;
       if (relearn) fresh = new Set(l.mine.map(s => s.id));
-      const label = `Learn · Stop #${roadNum(c, l) || idx + 1} of ${roadOf(c).total}`;
+      const label = `Learn · ${c.num.get(l.id)}`;
       const tot = Math.max(1, fresh.size * (1 + LEARN_REPS));
       head(label, l.title, 0, tot);
       // 1. the plan: idea + final position, before any move
@@ -1266,17 +1196,18 @@ const O2 = (() => {
       // 3. finish
       if (!relearn) srsLearn(c, [...fresh]);
       { const old = H.progress.o2l[ckey(c, l.id)]; put('o2l', ckey(c, l.id), { ...(old || {}), done: 1, at: old?.at ?? now() }); }
-      if (!relearn) saveRoad(c);
       changed();
       head(label, l.title, 1, 1);
       play('done'); try { H.confetti?.(); } catch {}
-      const { nl, nl0, gt, num } = afterLearnNext(c), dueN = dueCards([c]).length;
+      const nl = nextLine(c), dueN = dueCards([c]).length, today = learnedToday(), enough = !relearn && today >= NEW_PER_DAY;
       actions('none');
       fb(`<span class="eyebrow">Line learned</span>${repDots(LEARN_REPS, true)}<h3>${esc(l.title)}</h3><p>${relearn ? 'Refresher done. Your reviews are not changed.' : `${plural(fresh.size, 'new move')} added. <b>First review: tomorrow.</b>`}</p>
         ${slipped ? '<p class="small muted">A slip or two in the last repeat is fine: the review tomorrow is where it sticks.</p>' : ''}
-        <div class="controls">${nl ? `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn the next line</button>` : ''}
-        ${dueN ? `<button class="btn${nl ? '' : ' primary'}" data-act="review" data-c="${esc(c.id)}">Review now (${dueN})</button>` : ''}
-        <button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the course</button></div>${nl0 ? `<p class="small muted">Next stop: #${num || ''} ${esc(nl0.title)}${gt ? ` · ${esc(gt.text)}` : ''}</p>` : ''}`, 'right');
+        ${enough ? `<p>That makes ${today} new lines today. Stop here and let them settle: a few lines a day stick better than many at once.</p>` : ''}
+        <div class="controls">${enough ? `<button class="btn primary" data-act="course" data-c="${esc(c.id)}">Back to the chapter</button>` : ''}
+        ${nl ? `<button class="btn${enough ? '' : ' primary'}" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(nl.id)}">Learn ${esc(c.num.get(nl.id))}</button>` : ''}
+        ${dueN ? `<button class="btn" data-act="review" data-c="${esc(c.id)}">Review now (${dueN})</button>` : ''}
+        ${enough ? '' : `<button class="btn" data-act="course" data-c="${esc(c.id)}">Back to the chapter</button>`}</div>${nl ? `<p class="small muted">Next: ${esc(lineName(c, nl))}</p>` : ''}`, 'right');
     });
   }
   async function quiz(qz) {
@@ -1332,27 +1263,30 @@ const O2 = (() => {
   }
 
   /* ---- review mode (also daily review, line practice and difficult-move drills) */
-  /** the line a move is asked in: the first LEARNED line on the road that holds it (else the compiler's line) */
-  function askLine(c, id) {
-    const card = c.cardById.get(id); if (!card) return null;
-    if (c.ver !== 3) return card.line;
-    const own = (c.linesOf.get(id) || []).filter(x => { const l = c.lineById.get(x); return l && !l.idea && lineLearned(c, l); });
-    return own.length ? own.sort((a, b) => roadIdx(c, a) - roadIdx(c, b))[0] : card.line;
-  }
+  /** the due moves put into as few lines as possible (each line is played from move 1): again and again the learned line that holds the most
+      of the moves left, the earlier one in the course on a tie. x.line forces a line; a move in no learned line (Fix it) keeps the compiler's line. */
   function buildGroups(items) {
-    const m = new Map();
+    const m = new Map(), left = new Map();
+    const put = (c, lid, id) => { const k = c.id + '/' + lid; if (!m.has(k)) m.set(k, { c, line: c.lineById.get(lid), ids: new Set() }); m.get(k).ids.add(id); };
     for (const x of items) {
-      const card = x.c.cardById.get(x.id); if (!card) continue;
-      // a move is asked inside the first LEARNED line of the road that holds it (x.line forces a line, e.g. "Review" on one stop)
-      const lid = x.line || askLine(x.c, x.id);
-      const k = x.c.id + '/' + lid;
-      if (!m.has(k)) m.set(k, { c: x.c, line: x.c.lineById.get(lid), ids: new Set() });
-      m.get(k).ids.add(x.id);
+      if (!x.c.cardById.has(x.id)) continue;
+      if (x.line) put(x.c, x.line, x.id);
+      else { if (!left.has(x.c)) left.set(x.c, new Set()); left.get(x.c).add(x.id); }
     }
-    return [...m.values()].filter(g => g.line).sort((a, b) => COURSES.indexOf(a.c) - COURSES.indexOf(b.c) || (a.c.ver === 3 ? roadIdx(a.c, a.line.id) - roadIdx(b.c, b.line.id) : (a.c.orderIdx.get(a.line.id) ?? 0) - (b.c.orderIdx.get(b.line.id) ?? 0)));
+    for (const [c, ids] of left) {
+      const known = c.learnOrder.map(id => c.lineById.get(id)).filter(l => !l.idea && lineLearned(c, l));
+      while (ids.size) {
+        let best = null, n = 0;
+        for (const l of known) { const k = l.mine.filter(s => ids.has(s.id)).length; if (k > n) { best = l; n = k; } }
+        if (!best) { for (const id of ids) put(c, c.cardById.get(id).line, id); break; }
+        for (const s of best.mine) if (ids.delete(s.id)) put(c, best.id, s.id);
+      }
+    }
+    return [...m.values()].filter(g => g.line).sort((a, b) => COURSES.indexOf(a.c) - COURSES.indexOf(b.c) || rank(a.c, a.line.id) - rank(b.c, b.line.id));
   }
   // onDone/nextLabel: part of Today's session; the summary then offers "Next" (onDone) and "Stop for today" (back)
-  function startReview(items, { label = 'Review', practice = false, back, scope, onDone, nextLabel } = {}) {
+  // blind: "Test yourself", the lines are not named until they are over
+  function startReview(items, { label = 'Review', practice = false, blind = false, back, scope, onDone, nextLabel } = {}) {
     run(async () => {
       const all = items.slice(), batch = all.slice(0, CAP), rest = all.slice(CAP);
       const first = batch[0]?.c || curCourse || COURSES[0];
@@ -1377,7 +1311,7 @@ const O2 = (() => {
         const fromStart = replay || fromStartOn();
         const s0 = fromStart ? 0 : short;
         silentTo(seq, s0);
-        head(`${label} · move ${Math.min(qn + 1, total)} of ${total}`, `${COURSES.length > 1 && !scope ? c.title + ' · ' : ''}${g.line.title}${g.again ? ' (again)' : ''}`, qn, total);
+        head(`${label} · move ${Math.min(qn + 1, total)} of ${total}`, `${COURSES.length > 1 && !scope ? c.title + ' · ' : ''}${blind ? 'Which line is it?' : lineName(c, g.line)}${g.again ? ' (again)' : ''}`, qn, total);
         // Skip: jumps straight to the old short start. nap() is a pause that Skip cuts short; only used before `short`.
         let skip = false, wake = null;
         const nap = ms => skip ? Promise.resolve() : new Promise(r => { const t = setTimeout(() => { wake = null; r(); }, ms); wake = () => { clearTimeout(t); wake = null; r(); }; });
@@ -1406,7 +1340,7 @@ const O2 = (() => {
           await cont(firstI > 1 ? 'Play from move 1' : 'Start'); chk();
           actions('play'); offerSkip();
         } else {
-          fb(`<span class="eyebrow">${g.again ? 'One more time' : 'In this line'}</span><p class="small muted">${esc(g.line.title)}. ${s0 < short ? 'Watch the line from move 1.' : s0 ? 'The moves above show how the position arose.' : ''}</p>`);
+          fb(`<span class="eyebrow">${g.again ? 'One more time' : 'In this line'}</span><p class="small muted">${blind ? 'Play every move from memory.' : esc(g.line.title) + '.'} ${s0 < short ? 'Watch the line from move 1.' : s0 ? 'The moves above show how the position arose.' : ''}</p>`);
           cap();
           actions('play'); offerSkip();
         }
@@ -1441,7 +1375,7 @@ const O2 = (() => {
           { const sr0 = srsGet(c, s.id), qk = c.id + '/' + g.line.id;
             if (reviewAsksClue(s, sr0) && !practice && !g.again && !q1Lines.has(qk)) { q1Lines.add(qk); await clueQuestion(c, s, { withRule: false }); chk(); } }
           const sis = sisters(c, g.line, i);
-          fb(`<span class="eyebrow">Your move</span><p>Play the course move${g.again ? ' (you missed it before)' : ''}.</p>${signHtml(signpost(c, g.line, i))}`);
+          fb(`<span class="eyebrow">Your move</span><p>Play the course move${g.again ? ' (you missed it before)' : ''}.</p>${blind ? '' : signHtml(signpost(c, g.line, i))}`);
           P.shapes = []; draw();
           const xs = (s.n.x || []);
           const r = await ask(s, {
@@ -1455,12 +1389,12 @@ const O2 = (() => {
             },
           }); chk();
           const res = r.wrongs || r.shown ? 'wrong' : r.hinted ? 'hint' : 'ok';
-          const key = c.id + '/' + s.id;
+          const key = c.id + '/' + s.id + (blind ? '/' + g.line.id : '');
           if (!S.answered.has(key)) {
             S.answered.add(key); S.asked++; qn++;
             if (practice) { if (res === 'wrong') srsAnswer(c, s.id, 'pwrong'); else spent(); }
             else {
-              const r = srsAnswer(c, s.id, res); notes.set(key, srsNote(r)); markPassed(c, s.id);
+              const r = srsAnswer(c, s.id, res); notes.set(key, srsNote(r));
               if (res === 'wrong') S.back++; else if (r.lv > r.prevLv) S.up++; else S.stay++;
             }
             if (practice) notes.set(key, 'Practice: schedule unchanged');
@@ -1477,9 +1411,9 @@ const O2 = (() => {
             play('right'); actions('play');   // no Hint/Show while the line plays on
             P.shapes = shapes(s.n.shapes); P.hist[P.hist.length - 1].shapes = P.shapes; draw();
             const sisR = sis[0] && sis[0].d <= 3 ? sis[0] : null;
-            fb(`<span class="eyebrow">✓ ${res === 'hint' ? 'Right, with a hint' : 'Right'}</span>` + commentHtml(s) + (sisR ? sisterHtml(sisR) : '') + (notes.get(key) ? `<p class="small o2-srs">${esc(notes.get(key))}</p>` : ''), 'right');
+            fb(`<span class="eyebrow">✓ ${res === 'hint' ? 'Right, with a hint' : 'Right'}</span>` + commentHtml(s) + (sisR ? sisterHtml(sisR) : '') + (blind && i === lastI ? `<p>That was <b>${esc(lineName(c, g.line))}</b>.</p>` : '') + (notes.get(key) ? `<p class="small o2-srs">${esc(notes.get(key))}</p>` : ''), 'right');
             addNote(s, true);
-            await wait(sisR ? 2000 : i === lastI ? 900 : 650); chk();
+            await wait(sisR || (blind && i === lastI) ? 2000 : i === lastI ? 900 : 650); chk();
           }
         }
       }
@@ -1511,6 +1445,17 @@ const O2 = (() => {
   function reviewLine(c, l) {
     const items = l.mine.filter(s => isDue(srsGet(c, s.id))).map(s => ({ c, id: s.id, line: l.id }));
     startReview(items, { label: `Review · ${l.title}`, scope: [c] });
+  }
+  function reviewChapter(c, ch) {
+    startReview(dueInChapter(c, ch).map(id => ({ c, id })), { label: `Review · Chapter ${c.chapters.indexOf(ch) + 1}`, scope: [c] });
+  }
+  /** "Test yourself": up to 3 random lines you learned (of one chapter, or of the whole course), unnamed, every move of yours from memory */
+  const TEST_LINES = 3;
+  function startTest(c, ch) {
+    const known = (ch ? ch.lines : c.learnOrder).map(id => c.lineById.get(id)).filter(l => !l.idea && l.mine.length && lineLearned(c, l) && l.mine.every(s => srsGet(c, s.id)));
+    const full = known.filter(l => !known.some(o => o !== l && o.nodes.length > l.nodes.length && l.nodes.every((n, i) => o.nodes[i] === n)));   // not the short version of another one
+    const lines = shuffled(full).slice(0, TEST_LINES);
+    startReview(lines.flatMap(l => l.mine.map(s => ({ c, id: s.id, line: l.id }))), { label: 'Test yourself', practice: true, blind: true, scope: [c] });
   }
   function drillDifficult(c) {
     const items = c.cards.filter(k => isDifficult(srsGet(c, k.id))).map(k => ({ c, id: k.id }));
@@ -1586,7 +1531,7 @@ const O2 = (() => {
       }).join('')}
       ${others.map(m => `<div class="o2-trow off"><b>${esc(m[0])}</b><span class="o2-tbar"><i style="width:${m[1] / st.n * 100}%"></i></span><span class="small">${pct(m[1] / st.n)}</span><span class="small muted o2-tl">not in the course${gi[m[0]] ? ` · your games: ${gi[m[0]]}×` : ''}</span></div>`).join('')}</div>
       ${st ? `<p class="small muted">Shares: Lichess players rated 1200-1600 (${st.n.toLocaleString()} games).</p>` : '<p class="small muted">Statistics for this position arrive with the weekly update.</p>'}
-      ${thr.length ? `<span class="eyebrow">${leaf ? 'Lines ending here' : 'Lines through this position'}</span><div class="o2-tlines">${thr.slice(0, 8).map(id => { const l = c.lineById.get(id); const i = lineInfo(c, l); return `<div class="o2-tline"><span>${esc(l.title)} <span class="status ${i.state}">${STATE[i.state]}</span></span><span class="controls">${i.learned || l.idea || lockInfo(c, l) ? '' : `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(id)}">Learn this line</button>`}<button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(id)}">Study</button></span></div>`; }).join('')}${thr.length > 8 ? `<p class="small muted">and ${thr.length - 8} more</p>` : ''}</div>` : ''}
+      ${thr.length ? `<span class="eyebrow">${leaf ? 'Lines ending here' : 'Lines through this position'}</span><div class="o2-tlines">${thr.slice(0, 8).map(id => { const l = c.lineById.get(id); const i = lineInfo(c, l); return `<div class="o2-tline"><span>${esc(l.title)} <span class="status ${i.state}">${STATE[i.state]}</span></span><span class="controls">${i.learned || l.idea ? '' : `<button class="btn primary" data-act="learn" data-c="${esc(c.id)}" data-l="${esc(id)}">Learn this line</button>`}<button class="btn" data-act="study" data-c="${esc(c.id)}" data-l="${esc(id)}">Study</button></span></div>`; }).join('')}${thr.length > 8 ? `<p class="small muted">and ${thr.length - 8} more</p>` : ''}</div>` : ''}
     </div>`;
     actions('tree');
     renderChips();
@@ -1634,6 +1579,9 @@ const O2 = (() => {
     const c = COURSES.find(x => x.id === b.dataset.c), l = c?.lineById.get(b.dataset.l);
     switch (b.dataset.act) {
       case 'home': return show('home');
+      case 'open-course': case 'chapters': curCh = null; curCourse = c || curCourse; return show('course', curCourse?.id);
+      case 'chapter': if (c) { curCourse = c; curCh = b.dataset.ch; show('course', c.id); } return;
+      case 'review-chapter': case 'test': { const ch = c?.chapters.find(x => x.id === b.dataset.ch); if (!c) return; curCourse = c; return b.dataset.act === 'test' ? startTest(c, ch) : ch && reviewChapter(c, ch); }
       case 'course': curCourse = c || curCourse; return show(curCourse ? 'course' : 'home', curCourse?.id);
       case 'back': return P.back ? P.back() : show('home');
       case 'daily': curCourse = null; return startDaily();
@@ -1641,14 +1589,13 @@ const O2 = (() => {
       case 'learn': {
         if (!c || !l) return;
         if (l.idea) { curCourse = c; return startStudy(c, l); }
-        { const lk = !lineLearned(c, l) && lockInfo(c, l); if (lk) return toast(`🔒 ${esc(lk.text)}`, 4000); }
         $$('.o2-backlog').forEach(x => x.remove());
         const waiting = dueCards().length;
         if (waiting > BACKLOG && b.dataset.force !== '1') {
-          const host = b.closest('.o2-line') || b.closest('.controls, .o2-cact') || b.parentElement;
+          const host = b.closest('.o5-line') || b.closest('.controls, .o2-cact') || b.parentElement;
           const html = `<div class="o2-backlog" role="status"><p>You have ${waiting} reviews waiting. Clear them first so they don't pile up.</p>
             <div class="controls"><button class="btn primary" data-act="daily">Review now</button><button class="btn" data-act="learn" data-force="1" data-c="${esc(c.id)}" data-l="${esc(l.id)}">Learn anyway</button></div></div>`;
-          if (host.classList.contains('o2-line')) host.insertAdjacentHTML('beforeend', html); else host.insertAdjacentHTML('afterend', html);
+          if (host.classList.contains('o5-line')) host.insertAdjacentHTML('beforeend', html); else host.insertAdjacentHTML('afterend', html);
           return;
         }
         curCourse = c; startLearn(c, l); return;
@@ -1659,7 +1606,6 @@ const O2 = (() => {
       case 'practise-line': if (c && l) { curCourse = c; practiseLine(c, l); } return;
       case 'drill': if (c) { curCourse = c; drillDifficult(c); } return;
       case 'tree': if (c) { curCourse = c; openTree(c, []); } return;
-      case 'road-here': { const h = document.getElementById(window.O4RoadUI?.HERE_ID || 'o4-here'); h?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     }
   }
   /** Q1: a tap on the board. Handled on pointerdown (phones: chessground cancels touchstart on a board that cannot move, so no click follows) and on click. */
@@ -1693,8 +1639,6 @@ const O2 = (() => {
     if (k === 'f') { P.flipped = !P.flipped; return draw(); }
   }
   function onToggle(e) {
-    const bd = e.target.closest?.('details.o4-bdone');
-    if (bd && curCourse && bd.dataset.branch) { const k = 'o4exp.' + curCourse.id, v = new Set(H.store.get(k, [])); bd.open ? v.add(bd.dataset.branch) : v.delete(bd.dataset.branch); H.store.set(k, [...v]); }
     const d = e.target.closest?.('details.o2-chap');
     if (d && curCourse) H.store.set(`o2ch.${curCourse.id}.${d.dataset.ch}`, d.open);
   }
@@ -1711,7 +1655,6 @@ const O2 = (() => {
     COURSES = (data?.courses || []).filter(c => c && c.lines && c.nodes);
     DRAFT = COURSES.some(c => c.draft);
     COURSES.forEach(prep);
-    try { sweepPassed(); } catch (e) { console.warn(e); }
     evalOn = H.store.get('o2eval', false);
     if (!ROOT.dataset.o2) {
       ROOT.dataset.o2 = '1';
@@ -1725,13 +1668,13 @@ const O2 = (() => {
     return api;
   }
   const api = {
-    init, show, refresh, startDaily, dueSummary, now, endOfDay, posKey, KINDS, GLOSSARY: GLOSSARY.map(([id, t, d]) => [id, t, d]),
+    init, show: (which, id) => { curCh = null; show(which, id); }, refresh, startDaily, dueSummary, now, endOfDay, posKey, KINDS, GLOSSARY: GLOSSARY.map(([id, t, d]) => [id, t, d]),
     courses: () => COURSES,
     addSection(s) { sections.push(s); if (screen === 'course') renderCourse(curCourse, true); },
     addHomeBlock(fn) { homeBlocks.push(fn); if (screen === 'home' && ROOT) renderHome(); },
     squareAt, tapSquare, playScript, openTree, startLearn, startStudy, reviewCourse,
     forecast, intervalText, dayPointKey: o2dKey, reviewedSince, hasProgress,
-    srs: { reviewAsksClue, lockInfo, gate, roadOf, markPassed, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, fix: srsFix, whenText, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
+    srs: { reviewAsksClue, modelOf, buildGroups, lineLearned, minBox, ruleCardHtml, isLapse, LAPSE_CAP, DAY_CAP, spread: spreadLapses, lapsesByDay, sisters, signpost, get: srsGet, answer: srsAnswer, learn: srsLearn, fix: srsFix, whenText, isDue, isDifficult, dueCards, lineInfo, courseInfo, nextLine, IV, MATURE, BACKLOG, note: srsNote, pickDays, resetLoad: loadReset },
     rich, toast,
     get hooks() { return H; },
   };

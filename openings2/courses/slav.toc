@@ -1,0 +1,87 @@
+# How the Slav course is laid out in the app (see openings2/tools/toc.py). The moves and notes live in slav.txt.
+
+quick: The 10 set-ups White plays most, only the first 6 to 8 moves of each. Learn this chapter first: then you have a good answer ready in most games. The later chapters continue the same lines.
+q: london-main@12 | London: hit d4 with ...c5 | No c4 from White, so you play ...c5 yourself. Remember: ...Nf6, ...c5, ...Nc6, ...e6, ...Bd6.
+q: jobava@12 | Jobava: swap on d4, then ...a6 | Your own White opening. You know the trick: Nb5. Stop it with ...a6. Remember: ...Nf6, ...c5, ...cxd4, ...a6, ...Nc6.
+q: colle@12 | Quiet 2.Nf3 and 3.e3: bishop to f5 | White hides the bishop on c1; you do not. Remember: ...Nf6, ...Bf5, ...e6, ...Nbd7, ...c6.
+q: stonewall@12 | 2.e3 and 3.Bd3: ...c5 and bishop to g4 | White builds a pawn wall and locks in the bishop on c1. Hit d4 and pin the knight when it comes to f3. Remember: ...Nf6, ...c5, ...Nc6, ...Bg4, ...e6.
+q: nc3-a6-b3@12 | 3.Nc3 and 4.e3: ...a6 and ...b5 | White closes in the bishop on c1. Play the small move ...a6 and expand with ...b5, then your bishop goes to g4. Remember: ...c6, ...Nf6, ...a6, ...b5, ...Bg4.
+q: nc3-bg5@14 | 3.Nc3 and 4.Bg5: take on c4 | White pins the knight and leaves c4. Take the pawn, hold it with ...b5 and chase the bishop. Remember: ...dxc4, ...b5, ...h6, ...g5.
+q: e4-a4@16 | 5.e4: keep the pawn, hit e4 | White takes the centre instead of stopping ...b5. Hold the pawn; when a4 comes, kick the knight and take on e4. Remember: ...b5, ...b4, ...Nxe4, ...e6.
+q: dutch-main@16 | The main Slav: bishop out, then castle | White stops ...b5 with a4, so give the pawn back and develop. Remember: ...dxc4, ...Bf5, ...e6, ...Bb4, castle.
+q: ex-main@14 | Exchange Slav: bishop to g4 | The pawns are symmetrical. Develop as in your Caro-Kann Exchange. Remember: ...Nf6, ...Nc6, ...a6, ...Bg4, then ...e6.
+q: kia-g3@10 | 1.Nf3 and 2.g3: bishop to g4 | White does not touch the centre, so you take it. Remember: ...d5, ...c6, ...Bg4, ...Nd7, ...Ngf6, then ...e5.
+
+part: White does not play c4
+## london | London and Jobava: bishop to f4 | london-main@3
+> White's bishop goes to f4 and the c-pawn stays home. Then you play ...c5 yourself, develop the knight to c6 and swap or attack that bishop. Against the Jobava stop Nb5 with ...a6.
+london-main | London: 2.Bf4
+jobava | Jobava: 2.Nc3 and 3.Bf4
+london-nf3 | London: 2.Nf3 and 3.Bf4
+## systems | Colle, Stonewall, Torre and Veresov | colle@3
+> Four set-ups where White avoids c4. If White locks in the bishop on c1, bring yours out. If White pins your knight from g5, jump to e4 or support it with ...Nbd7.
+colle | Colle: bishop to f5
+stonewall | Stonewall: ...c5 and bishop to g4
+torre | Torre: knight to e4
+veresov | Veresov: support with ...Nbd7
+## bdg | Blackmar-Diemer Gambit: 2.e4 | bdg@3
+> White gives a pawn for quick attacking play. Take it, develop calmly with ...c6, ...Bf5 and ...e6, and you are a pawn up with a safe king.
+bdg | 5.Nxf3: develop and stay a pawn up
+bdg-qxf3 | 5.Qxf3: take a second pawn
+
+part: White plays 2.c4: the real Slav
+## nc3 | 3.Nc3 with 4.e3 | nc3-a6-b3@6
+> The most common third move at your level. After 4.e3 play the small move ...a6: it prepares ...b5 and gains space. After 4.Nf3 take on c4, and you are in the main Slav chapters.
+nc3-a6-b3 | ...a6 and ...b5: White holds with b3
+nc3-a6-c5 | ...a6 and ...b5: White closes with c5
+nc3-nf3 | 4.Nf3: take on c4
+## pins | Early Bg5 or Bf4: take on c4 | nc3-bg5@7
+> White's bishop has left c1 early and nobody guards c4. Take the pawn and hold it with ...b5. If White gives the bishop for your knight, take back with the e-pawn: you have the two bishops.
+nc3-bg5 | 4.Bg5 and 5.e4: ...b5, ...h6, ...g5
+nc3-bg5-e3 | 4.Bg5 and 5.e3: hold the pawn
+nc3-bf4 | 4.Bf4: take and hold
+bg5 | 3.Nf3 and 4.Bg5: keep the extra pawn
+bg5-bxf6 | 3.Nf3, 4.Bg5 and 5.Bxf6: two bishops
+nc3-bg5-bxf6 | 3.Nc3, 4.Bg5 and 5.Bxf6: two bishops
+## main | The main Slav: 5.a4 Bf5 | dutch-main@10
+> You take on c4 and White stops ...b5 with a4. Give the pawn back for quick development: ...Bf5, ...e6, ...Bb4 and castle. The bishop goes out before ...e6, exactly as in your Caro-Kann.
+dutch-main | 9.Qe2: bishop back to g6, then h5
+krause | 6.Ne5: the knight jump
+pin-e4 | 8.e4: the pinned knight costs a pawn
+dutch-nh4 | 9.Nh4: let White take on g6
+nh4 | 6.Nh4: swap on f5
+dutch-h3 | 9.h3: White plays it safe
+## gambits | White skips 5.a4: hold the pawn | e4-a4@8
+> White does not stop ...b5, so play it and keep the extra pawn. When a4 comes, push ...b4 and attack the knight on c3, which guards e4.
+e4-a4 | 5.e4 and 6.a4: take on e4
+e4-a4-e5 | 5.e4, 6.a4 and 7.e5: pawns fly
+e4-e5 | 5.e4 and 6.e5: knight to d5
+e4-quiet | 5.e4 and 6.Be2: White develops
+e4-a3 | 5.e4 and 6.a3: White is slow
+e3-nb1 | 5.e3 and 6.a4: White's knight goes home
+ne4 | 5.e3, 6.a4 and 7.Ne4: win the knight
+e3-na2 | 5.e3 and 6.a4: White's knight to a2
+## slow | Quiet fourth moves: 4.e3, 4.g3 and 4.Qc2 | slow-nh4@7
+> White protects c4 or plays for slow development. Your bishop comes out to f5 (or g4 against 4.g3) before ...e6. If White hunts it with Nh4, let it be taken on g6 and use the h-file.
+slow-bd3 | 4.e3 and 6.Bd3: swap bishops
+slow-nh4 | 4.e3 and 6.Nh4: give up the bishop
+slow-be2 | 4.e3 and 6.Be2: develop and castle
+e3-bf5 | 3.e3: the bishop first
+g3 | 4.g3: bishop to g4
+slow-cxd5 | 4.e3 and 5.cxd5: queen to c7 guards b7
+qc2 | 4.Qc2: take on c4, bishop to f5
+slow-bd3-early | 4.e3 and 5.Bd3: swap at once
+slow-qb3 | 4.e3 and 5.Qb3: queen to c7
+## exchange | Exchange Slav: 3.cxd5 cxd5 | ex-main@6
+> A symmetrical position. Develop the knights to f6 and c6, play ...a6 so nothing lands on b5, then bring the bishop out before ...e6 and swap the dark bishops with ...Bd6.
+ex-main | 6.Bf4 and 7.e3: bishop to g4
+ex-rc1 | 6.Bf4 and 7.Rc1: bishop to f5
+ex-quiet | 4.Nf3 and 5.Bf4: no Nc3
+ex-bf4-early | 4.Nc3 and 5.Bf4: the bishop first
+
+part: White does not start with 1.d4
+## flank | 1.Nf3 and 1.c4: the same set-up | kia-g3@2
+> Answer everything with pawns on d5 and c6. If d4 comes later, you are back in a chapter you know. If White plays g3, put the bishop on g4 and take the centre with ...e5.
+kia-g3 | King's Indian Attack: 2.g3
+reti | Reti: 2.c4, then ...a6 and ...b5
+english | English: 1.c4, back to the Slav

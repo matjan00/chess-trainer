@@ -45,7 +45,7 @@ const ctx = {
 ctx.window.document = ctx.document;
 vm.createContext(ctx);
 vm.runInContext(read('docs/vendor/chess.min.js') + ';this.Chess = Chess;', ctx);
-vm.runInContext("window.O4Road = O4Road; window.O4RoadUI = O4RoadUI;", Object.assign(ctx, { O4Road: require('../../ui/o4road.js'), O4RoadUI: require('../../ui/o4roadui.js') })); vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
+ctx.window.O5Course = require('../../ui/o5course.js'); vm.runInContext(read('openings2/ui/o2core.js') + ';this.O2 = O2;', ctx);
 const O2 = ctx.O2, Chess = ctx.Chess;
 
 // board: remember every config it gets

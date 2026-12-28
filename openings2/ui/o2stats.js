@@ -252,19 +252,19 @@
     return n > 500 ? 'rare' : `about 1 game in ${n}`;
   }
   function lineStart(c, l) {                // the first node this line owns (its branch point) and the end position
-    const id = l.nodes.find(i => (c.linesOf.get(i) || [])[0] === l.id) || l.nodes[l.nodes.length - 1];
+    const id = l.nodes.find(i => (c.linesOf.get(i) || []).find(x => !c.lineById.get(x)?.quick) === l.id) || l.nodes[l.nodes.length - 1];
     return c.nodes[id];
   }
   function tabStats(c, el) {
     const idx = index(c.side), nG = parsed().filter(p => p.color === c.side).length;
-    const lines = c.order.map(id => c.lineById.get(id));
+    const lines = c.order.map(id => c.lineById.get(id)).filter(l => !l.quick), chapters = c.chapters.filter(ch => ch.id !== 'quick');   // the Quickstart repeats the start of other lines
     const seen = (key) => { let w = 0, d = 0, l = 0, n = 0; const e = idx.get(key); if (e) { const ids = new Set(); for (const side of [e.me, e.opp]) for (const v of side.values()) for (const g of v.games) if (!ids.has(g.id)) { ids.add(g.id); n++; if (g.res === 'win') w++; else if (g.res === 'loss') l++; else d++; } } return { n, w, d, l }; };
     // position unit: the position before a node; games that reached it
     const pos = new Map();
     for (const l of lines) for (const s of (c.seq[l.id] || [])) { const k = posKey(s.fen); if (!pos.has(k)) pos.set(k, { k, fen: s.fen, ply: s.ply, san: s.san, line: l }); }
     const heat = [...pos.values()].filter(p => p.ply >= 3).map(p => ({ ...p, ...seen(p.k) })).filter(p => p.n).sort((a, b) => b.n - a.n || a.ply - b.ply).slice(0, 15);
     const mx = heat[0]?.n || 1;
-    const chapReach = c.chapters.map(ch => {
+    const chapReach = chapters.map(ch => {
       const ls = ch.lines.map(id => c.lineById.get(id)).filter(Boolean);
       const rows = ls.map(l => { const st = lineStart(c, l), a = seen(st.k), e = seen(posKey(l.endFen)); return { l, st, a, e }; });
       return { ch, rows };
@@ -276,7 +276,7 @@
     // Lichess
     const hasSt = !!H().statsAt;
     const likely = lines.filter(l => l.reach != null).sort((a, b) => b.reach - a.reach).slice(0, 8);
-    const chapSt = c.chapters.map(ch => {
+    const chapSt = chapters.map(ch => {
       const seenK = new Set(), pts = [];
       for (const id of ch.lines) for (const s of (c.seq[id] || [])) {
         if (s.n.mine) continue;

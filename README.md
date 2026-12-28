@@ -1,6 +1,6 @@
 # Chess trainer
 
-Personal chess training app for Janczu00 with two tabs: **Openings** (daily review, the road through each course, where your games left your lines) and **Puzzles** (one mixed session a day: rated puzzles, the ones you missed, and positions from your own games), published at https://claude.ai/artifact/EE2Q6jMmP6EM89uMvvW2NP
+Personal chess training app for Janczu00 with two tabs: **Openings** (three courses in numbered chapters, starting with a Quickstart; daily review; where your games left your lines) and **Puzzles** (one mixed session a day: rated puzzles, the ones you missed, and positions from your own games), published at https://claude.ai/artifact/EE2Q6jMmP6EM89uMvvW2NP
 
 ## Everyday use
 - **New games:** double-click `update.bat`, wait for "Done", then ask Claude to "publish my chess trainer".
@@ -24,7 +24,8 @@ Personal chess training app for Janczu00 with two tabs: **Openings** (daily revi
 |---|---|
 | `app.html` | The web page: the frame, sync, sounds, the engine |
 | `openings2/courses/<id>.txt` | Opening courses (Openings tab); `openings2/tools/compile_courses2.py` checks every move with Stockfish (`verify_course.py`) and writes `data/courses2.json`. Rebuild one course: `python openings2/tools/compile_courses2.py <id>`, then `python build.py --skip-drills`. See `openings2/BLUEPRINT.md` and `openings2/tools/README.md` |
-| `openings2/ui/` | The Openings tab: `o2core.js`, `o2stats.js`, `o2.css`, `o2.html`, inlined into the page by `build.py` (placeholders `/*O2_JS*/`, `/*O2_CSS*/`, `<!--O2_HTML-->` in `app.html`); `dev.html` is a test page for it |
+| `openings2/courses/<id>.toc` | The table of contents of a course: Quickstart, parts, chapters, the order and names of the lines (`openings2/tools/toc.py` explains the format). Moving or renaming a line here never touches saved progress |
+| `openings2/ui/` | The Openings tab: `o2core.js`, `o2stats.js`, `o5course.js` (home cards, chapter list, chapter pages), `o2.css`, `o5.css`, `o2.html`, inlined into the page by `build.py` (placeholders `/*O2_JS*/`, `/*O2_CSS*/`, `<!--O2_HTML-->` in `app.html`); `dev.html` is a test page for it |
 | `train2/ui/` | The Puzzles tab: `pz.js`, `pz.css`, `pz.html`, inlined into the page by `build.py` (placeholders `/*PZ_JS*/`, `/*PZ_CSS*/`, `<!--PZ_HTML-->` in `app.html`) |
 | `data/puzzles2.json` | The puzzle pool (about 12,000 checked Lichess puzzles with explanations); built once by `train2/tools/fetch_puzzles2.py` → `verify_puzzles.py` → `build_puzzles2.py` |
 | `data/mine2.json` | Positions from your own games for the Puzzles tab; `train2/tools/build_mine2.py` (nightly, cached in `train2/cache/mine_evals.jsonl`) |

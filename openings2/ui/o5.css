@@ -1,0 +1,45 @@
+/* ===== Openings as a course: home cards, chapter list, chapter page (o5course.js). Uses the app's tokens. Mobile first. ===== */
+.o5-bar { display: flex; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.o5-bar i { display: block; height: 100%; }
+.o5-bar .s, .o5-key .s { background: var(--good); } .o5-bar .l, .o5-key .l { background: color-mix(in srgb, var(--good) 45%, var(--surface-2)); }
+.o5-due { color: var(--mistake); font-weight: 600; }
+.o5-home { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr)); }
+.o5-hcard { display: grid; gap: 10px; align-content: start; }
+.o5-hhead { display: grid; gap: 4px; justify-items: start; text-align: left; background: none; border: 0; padding: 0; cursor: pointer; color: inherit; font: inherit; }
+.o5-h3 { font: 600 24px/1.1 var(--display); }
+.o5-hhead:hover .o5-h3, .o5-ch:hover .o5-ct, .o5-intro:hover .o5-ct { text-decoration: underline; text-underline-offset: 3px; }
+.o5-hsub { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.o5-now { margin: 0; color: var(--ink-2); }
+.o5-hcard .btn { min-height: 44px; }
+
+.o5-list { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.o5-part { grid-column: 1 / -1; margin: 14px 0 0; font: 600 18px/1.2 var(--display); }
+.o5-ch, .o5-intro { text-align: left; font: inherit; color: inherit; cursor: pointer; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.o5-ch { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 12px; align-items: start; }
+.o5-ch:hover, .o5-intro:hover { border-color: var(--ink-3); }
+.o5-ch.here { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.o5-intro { display: grid; gap: 4px; grid-column: 1 / -1; }
+.o5-cb { display: block; width: 96px; height: 96px; pointer-events: none; }
+.o5-cbody { display: grid; gap: 5px; min-width: 0; }
+.o5-ct { font-weight: 600; font-size: 17px; line-height: 1.25; overflow-wrap: anywhere; }
+.o5-cn { display: flex; justify-content: space-between; color: var(--ink-2); }
+.o5-key { margin-top: 14px; } .o5-key i { display: inline-block; width: 12px; height: 8px; border-radius: 2px; background: var(--surface-2); margin-left: 6px; }
+
+.o5-chead { display: grid; gap: 14px; margin-bottom: 18px; } .o5-chead h2 { margin: 4px 0 6px; } .o5-chead p { margin: 0 0 12px; max-width: 68ch; }
+.o5-chead .o5-cnt { margin: 6px 0 12px; }
+.o5-chb { width: 100%; max-width: 240px; aspect-ratio: 1; }
+.o5-chead .btn, .o5-nav .btn { min-height: 44px; }
+.o5-lines { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.o5-line { display: grid; gap: 10px; padding: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+.o5-lbody { min-width: 0; }
+.o5-lt { display: flex; gap: 8px; align-items: baseline; } .o5-num { flex: none; color: var(--ink-3); font-weight: 600; font-variant-numeric: tabular-nums; }
+.o5-mv { margin: 4px 0; font: 13px/1.6 var(--mono); color: var(--ink-2); overflow-wrap: anywhere; } .o5-mv b { color: var(--accent); }
+.o5-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; }
+.o5-st { font-weight: 600; } .o5-st.new, .o5-st.idea { color: var(--ink-3); } .o5-st.learning, .o5-st.solid { color: var(--good); } .o5-st.due { color: var(--mistake); }
+.o5-line.idea { background: transparent; border-style: dashed; }
+.o5-btns { display: flex; gap: 8px; align-items: center; } .o5-btns .btn { min-height: 44px; min-width: 84px; }
+.o5-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; }
+@media (min-width: 700px) {
+  .o5-chead { grid-template-columns: 240px minmax(0, 1fr); }
+  .o5-line { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+}

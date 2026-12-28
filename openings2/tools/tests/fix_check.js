@@ -21,7 +21,7 @@ const ctx = {
   console, setTimeout, clearTimeout, URLSearchParams, location: { search: '?o2now=' + new Date(2026, 11, 28, 10).getTime() }, localStorage: { getItem: () => null, setItem() {} },
   matchMedia: () => ({ matches: false, addEventListener() {} }), requestAnimationFrame: f => setTimeout(f, 0),
   document: { addEventListener() {}, getElementById: fakeEl, querySelector: fakeEl, documentElement: fakeEl(), body: fakeEl() },
-  window: { scrollTo() {}, addEventListener() {}, scrollY: 0, O4Road: require('../../ui/o4road.js'), O4RoadUI: require('../../ui/o4roadui.js') },
+  window: { scrollTo() {}, addEventListener() {}, scrollY: 0, O5Course: require('../../ui/o5course.js') },
 };
 vm.createContext(ctx);
 vm.runInContext(read('docs/vendor/chess.min.js') + ';this.Chess = Chess;', ctx);

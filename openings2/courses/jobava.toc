@@ -1,0 +1,90 @@
+# How the Jobava course is laid out in the app (see openings2/tools/toc.py). The moves and notes live in jobava.txt.
+
+quick: The 12 set-ups you will meet most, only the first 5 to 8 moves of each. Learn this chapter first: then you have a good answer ready in most games. The later chapters continue the same lines.
+q: e6-bd6@15 | 3...e6 with 4...Bd6: take the bishop | Black guards c7 with the bishop. Take it: you have the two bishops for the rest of the game. Remember: Nxd6+, e3, c3, Nf3.
+q: e6-c6@13 | 3...e6: the knight jump to b5 | Black closes the centre. Jump to b5 at once: you threaten Nxc7+, so Black has to spend moves on defence. Remember: Nb5, e3, back to c3, then a3.
+q: nc6-e5@13 | 3...Nc6: win a pawn with Nb5 | A very common mistake at your level. Nb5 hits c7, Black tries ...e5, and you come out a pawn up. Remember: Nb5, Bxe5, dxe5, Qxd5.
+q: bf5-main@13 | 3...Bf5: swap bishops, queen to b3 | Black copies your bishop. Swap it on d3, take back with the c-pawn and hit b7 with your queen. Remember: Bd3, cxd3, Qb3.
+q: a6-bf5@13 | 3...a6: same plan as against 3...Bf5 | Black stops Nb5 first and then brings the bishop out. Play exactly as against 3...Bf5. Remember: e3, Bd3, cxd3, Qb3.
+q: c6-bf5@13 | 3...c6: solid Black, easy development | The pawn on c6 covers b5, so there is no knight jump. Swap bishops on d3 and develop. Remember: here you take back with the queen.
+q: c5-nc6@13 | 3...c5 with 4...Nc6: Nb5 hits c7 | Black attacks d4 but forgets c7. Jump to b5; when Black answers ...e5, take it and block the check with your queen. Remember: e3, Nb5, dxe5, Qd2.
+q: 2e6-bd6@13 | 2...e6 with 3...Bd6: let Black take on f4 | Black offers a bishop swap. Protect f4 with the e-pawn and take back with it: the pawn on f4 stops ...e5 and holds the e5 square. Remember: e3, exf4, Nf3, Qd2.
+q: 2e6-bb4@11 | ...e6 and ...Bb4: queen to d3 | When Black pins your knight, the queen on d3 guards it. Then ask the bishop with a3. Remember: Qd3, a3, Nf3. The same plan works after 1...Nf6 2.Nc3 e6 3.Bf4 Bb4.
+q: e6-c5@11 | 1...e6 with 2...c5: push past with d5 | Black hits d4 before playing ...d5. Push to d5 and take back with pieces: your queen lands on a strong square. Remember: d5, Nxd5, e4, Qxd5.
+q: kid-main@13 | 1...Nf6 with 2...g6: big centre, castle long | No pawn on d5, so take the centre with e4. Line up queen and bishop and castle long. Remember: e4, Bf4, Qd2, O-O-O, Bh6.
+q: englund-main@9 | 1...e5: take the pawn and develop | The Englund Gambit. Take the pawn, develop your knights and give the pawn back when it suits you. Remember: dxe5, Nf3, Nc3, Bf4.
+
+part: The main road: 1.d4 d5 2.Nc3 Nf6 3.Bf4
+## e6 | Black plays 3...e6 | e6-c6@6
+> Black's most common solid answer. The pawn on e6 locks in the bishop on c8 and leaves c7 weak, so jump to b5 at once. Black either goes ...Na6 to guard c7, or plays ...Bd6 and gives you the two bishops.
+e6-c6 | Knight to a6, pawn to c6: the main line
+e6-bd6 | Bishop to d6: take it
+e6-c6x | Pawn to c6: the fork on c7
+e6-be7 | Knight to a6, bishop to e7
+e6-bd7 | Knight to a6, bishop to d7
+## nc6 | Black plays ...Nc6 | nc6-e5@6
+> The knight on c6 blocks the c-pawn, so c7 is hard to defend. After 3...Nc6 jump to b5 and win a pawn. After 2...Nc6 just develop.
+nc6-e5 | The e5 gambit: win a pawn
+2nc6 | Knight to c6 on move two
+## bf5 | Black plays 3...Bf5 | bf5-main@6
+> Black brings the bishop out before ...e6. Offer the swap with Bd3 and take back with the c-pawn: it gives you more control of the centre, an open c-file, and your queen gets b3 to hit b7.
+bf5-main | Swap on d3, queen to b3: the main line
+bf5-bg6 | Bishop back to g6: Black avoids the swap
+2bf5 | Bishop out on move two
+bf5-c5 | Swap on d3, then ...c5
+## a6 | Black plays 3...a6 | a6-nc6@6
+> Black spends a move to stop Nb5. You are ahead in time, so build the normal set-up with e3 and Nf3. Whatever Black does next is a line you know with an extra ...a6.
+a6-bf5 | ...a6 then ...Bf5: swap and hit b7
+a6-nc6 | ...a6 then ...Nc6: keep your bishop
+a6-e6 | ...a6 then ...e6: take on c5
+## c6 | Black plays ...c6 | c6-bf5@6
+> A solid Caro-Kann set-up. The pawn on c6 covers b5, so the knight jump is off. Play e3 and Bd3, swap bishops, castle and break with e4. If the bishop goes to g4, chase it with your pawns.
+c6-bf5 | Bishop to f5: swap and break with e4
+c6-bg4 | Bishop to g4: chase it with pawns
+c6-qb6 | Queen to b6: guard b2 and develop
+1c6-bf5 | Pawn to c6 on move one
+2c6-qb6 | Early queen to b6
+## c5 | Black plays ...c5 | c5-main@6
+> Black hits d4 at once, which is the best test. Hold the centre with e3 after 3...c5. If Black does not swap on d4, look for Nb5 again. If ...c5 comes on move two, you may take on d4 with the queen.
+c5-nc6 | Knight to c6: the Nb5 trick
+c5-main | Swap on d4: the main line
+c5-e6 | Pawn to e6: the Nb5 jump
+c5-a6 | Pawn to a6: take on c5
+c5-bg4 | Swap on d4, bishop to g4
+2c5-nc6 | Early ...c5: the queen grabs d5
+2c5 | Early ...c5: queen to d4, bishop takes b8
+c5-a6q | Pawn to a6, queen to a5: castle long
+## g6 | Black plays ...g6 | g6-main@6
+> Black puts the bishop on g7. With a pawn on d5, jump to b5 and aim at c7. Without ...d5, take the whole centre with e4, line up queen and bishop, and attack the king.
+g6-main | With ...d5: Nb5 and a quiet centre
+g6-oo | With ...d5: Black castles and loses c7
+kid-main | King's Indian: castle long and attack
+modern | Modern: the big centre
+
+part: Black starts with ...e6
+## e62 | ...e6 and ...d5, no knight yet | 2e6-bd6@5
+> Black plays 2...e6 before the knight comes to f6. Two answers matter: if the bishop pins your knight from b4, put the queen on d3; if it goes to d6, let Black swap and clamp the centre with the f4 pawn.
+2e6-bb4 | Bishop to b4: queen to d3
+2e6-bd6 | Bishop to d6: the f4 clamp
+2e6-nc6 | Knight to c6: win the two bishops
+2e6-a6 | Pawn to a6: develop simply
+## nf6e6 | ...e6 without ...d5 | nf6e6-bb4@4
+> Black waits with the d-pawn. If ...c5 comes, push past with d5. If Black is slow, take the centre with e4. Against ...Bb4 the queen goes to d3, as always.
+nf6e6-bb4 | Bishop to b4: queen to d3 again
+e6-c5 | 1...e6 and ...c5: push to d5
+nf6e6-c5 | 1...Nf6, ...e6 and ...c5: push to d5
+nf6e6-b6 | ...b6: take the centre with e4
+e6-bb4 | 1...e6 and ...Bb4: the queen again
+
+part: Other first moves
+## odd | 1...e5, 1...b6, 1...c5 and 1...d6 | englund-main@2
+> Four unrelated first moves. The rule for all: take the centre and develop. Learn each as a small story of its own.
+englund-main | Englund Gambit, 1...e5: take the pawn
+b6 | 1...b6: the big centre
+benoni | Benoni, 1...c5: push to d5
+philidor | Philidor, 1...d6: develop and castle
+## dutch | The Dutch: 1...f5 | dutch-main@2
+> Black grabs the e4 square and weakens the king. Bring the knight to c3 and the bishop to g5, and get e4 in when Black allows it. Against the Stonewall (pawns on d5, e6, f5) use your usual Nb5.
+dutch-main | With ...d5: take on f6
+dutch-e6 | With ...e6: break with e4
+dutch-stonewall | Stonewall: Nb5 again

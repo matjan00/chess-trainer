@@ -260,7 +260,7 @@
 .o2-num { display: inline-block; margin-right: 6px; font: 600 12px/1 var(--body); color: var(--muted, #888); font-variant-numeric: tabular-nums; }
 .o2-gate { align-self: center; }
 
-/* ---- learn flow (road): plan card + 3 fading repeats */
+/* ---- learn flow: plan card + 3 fading repeats */
 .o2-plancard h3 { margin: 4px 0 2px; }
 .o2-plancard .o2-planbr { padding: 6px 10px; border-radius: 6px; background: var(--surface-2); }
 .o2-plancard .o2-plann { margin-top: 10px; font-size: 1.05em; }
@@ -270,6 +270,6 @@
 .o2-rep-dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--surface-2); border: 1px solid var(--line); }
 .o2-rep-dots i.on { background: var(--good); border-color: var(--good); }
 .o2-rep-dots i.cur { background: var(--o2-plan); border-color: var(--o2-plan); box-shadow: 0 0 0 3px color-mix(in srgb, var(--o2-plan) 25%, transparent); }
-/* road rebuild: stacked headings in the feedback card; room under the plan card for the phone's sticky action bar */
+/* stacked headings in the feedback card; room under the plan card for the phone's sticky action bar */
 .o2-fb .eyebrow { display: block; }
 @media (max-width: 899px) { .o2-plancard { margin-bottom: 84px; } }
