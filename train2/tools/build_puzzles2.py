@@ -6,7 +6,7 @@ Input  train2/cache/pz_accepted.json (written by verify_puzzles.py; refused whil
 Output {"v":1,"built":<unix>,"groups":[{id,name,ds,tags,why}],
         "rows":[[id, fen, "e2e4 d7d5 ...", rating, [groupIdx...], why, "alt uci ..."|0]]}   moves[0] = the opponent's set-up move.
 The first group index of a row is the group it was counted in; the others are the further groups it belongs to.
-Checks again: unique id, unique posKey of the start position (also against lesson cards / own-game cards, R2), explanation lint
+Checks again: unique id, unique posKey of the start position (also against own-game cards, R2), explanation lint
 (PZ7), file size <= 1.8 MB.  Exit 1 on a failed check.
 """
 import argparse, json, sys, time

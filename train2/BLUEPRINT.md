@@ -1,3 +1,6 @@
+> **Historical.** This was the plan of the old Train tab. The lessons, judgements and play-outs are gone from the app; kept because the tools here
+> (`build_mine2.py`, `verify_puzzles.py`, `explain.py`) refer to its sections 2.2, 2.4 and 3.4. The tab today is `train2/ui/pz.js`.
+
 # Train 2 — master blueprint
 
 Rebuild of the **Train** tab (Tactics · Middlegame · Endgames, plus the separate "Fix my mistakes" view) of the chess trainer

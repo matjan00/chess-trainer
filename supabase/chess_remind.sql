@@ -1,6 +1,7 @@
 -- Chess Trainer: phone reminders at 9:00, 18:00 and 21:00 Warsaw time, run by the database itself (pg_cron + pg_net),
--- skipped once Today's 4 tasks are done. Reads only public.chess_progress (through chess_today); fitness tables untouched.
+-- skipped once the day's two parts (opening reviews, puzzles) are done. The app stores them as n = 0, 2 or 4 (4 = both done). Reads only public.chess_progress (through chess_today); fitness tables untouched.
 -- Run once in Supabase → SQL Editor. Replace YOUR-NTFY-TOPIC with your ntfy topic first (it is not stored in this repo).
+-- Already running an older version? Run this file again the same way: it replaces the function (older texts said "n/4 done").
 -- Test: select public.chess_remind(true);   Stop: select cron.unschedule('chess-reminder');
 
 create extension if not exists pg_cron;
@@ -21,12 +22,12 @@ declare
   title text;
 begin
   if not test and (h not in (9, 18, 21) or n >= 4) then return; end if;
-  select coalesce(string_agg(x, ', '), 'all 4 tasks') into rest from jsonb_array_elements_text(coalesce(s -> 'left', '[]'::jsonb)) x;
+  select coalesce(string_agg(x, ', '), 'opening reviews and puzzles') into rest from jsonb_array_elements_text(coalesce(s -> 'left', '[]'::jsonb)) x;
   title := case when test then 'Chess trainer: test' when h = 9 then 'Today''s chess training'
                 when h = 18 then 'Chess: still to do today' else 'Last call for today''s chess' end;
   perform net.http_post(
     url := 'https://ntfy.sh/',
-    body := jsonb_build_object('topic', 'YOUR-NTFY-TOPIC', 'title', title, 'message', n || '/4 done. Left: ' || rest || '.',
+    body := jsonb_build_object('topic', 'YOUR-NTFY-TOPIC', 'title', title, 'message', case when n >= 4 then 'All done for today.' else 'Left: ' || rest || '.' end,
                                'click', 'https://matjan00.github.io/chess-trainer/', 'tags', jsonb_build_array('chess_pawn'), 'priority', 4));
 end
 $$;

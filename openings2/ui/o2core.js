@@ -21,17 +21,17 @@
             games: GAMES,                           // analysis.json games, used for "your games" counts in the tree (optional)
             engine,                                 // engine.go(fen,{movetime}) -> {score:{cp|mate}} for the eval bar (optional)
             statsHere: ctx => {},                   // T6: opens the "Stats here" drawer; ctx = {c, fen, node} (optional)
-            onChange: () => {},                     // called after O2 records progress (e.g. refresh the Today tab; optional)
+            onChange: () => {},                     // called after O2 records progress (optional)
           }
         });
-   4. Entry points: O2.show('home') / O2.show('course', id) when the tab opens; O2.startDaily() for the Today task;
-      O2.dueSummary() -> {n, mins, byCourse:{id:n}} for Today/home badges; O2.refresh() after sync merged new progress
+   4. Entry points: O2.show('home') / O2.show('course', id) when the tab opens; O2.startDaily() for the daily review;
+      O2.dueSummary() -> {n, mins, byCourse:{id:n}} for the home badge and the phone reminders; O2.refresh() after sync merged new progress
       (call it from onProgressChanged); O2.GLOSSARY: [id, title, text] rows to append to the app's GLOSSARY
       (comments link these words with <button class="gl" data-term=id>, handled by the app's glossary listener).
    5. Extension points for o2stats.js (T6): O2.addSection({id, label, render(course, el)}) adds a course-page tab;
       O2.addHomeBlock(el => {}) fills #o2-home-extra; O2.playScript({...}) runs a trap / fix-it / model drill in the
       trainer; O2.srs (get, answer, isDue, ...) and O2.posKey, O2.courses() for read access.
-   Forecast (for the Today tab): O2.forecast(days = 7) -> array of `days` entries, index 0 = today (includes everything overdue):
+   Forecast: O2.forecast(days = 7) -> array of `days` entries, index 0 = today (includes everything overdue):
       {day: 'YYYY-MM-DD', t: <start-of-day ms>, n: <cards due that day>, mins: <max(1, round((min(n,CAP)*11 + missed*15)/60)) if n>0, else 0>,
        items: [{course: courseTitle, courseId, line: lineTitle, lineId, n}]} (grouped by primary line, sorted by n desc).
       O2.intervalText(days) -> "1 day" | "3 days" | "1 week" | "2 weeks" | "1 month" | "3 months" | "6 months" | "N days".
@@ -239,7 +239,7 @@ const O2 = (() => {
   const ckey = (c, id) => c.ver === 3 ? `${c.id}${NS}/${id}` : `${c.id}/${id}`;
   const o2dKey = (t = now()) => (COURSES.some(c => c.ver === 3) ? '3:' : '') + dayKey(t);
   const liveKey = k => COURSES.some(c => k.startsWith(c.ver === 3 ? `${c.id}${NS}/` : `${c.id}/`));
-  /** opening answers recorded since `t` (ms), current progress namespace only (the Today tab reads this, not progress.o2c) */
+  /** opening answers recorded since `t` (ms), current progress namespace only (app.html dayTasks reads this, not progress.o2c) */
   const reviewedSince = t => Object.entries(H.progress.o2c || {}).filter(([k, v]) => (v.t || 0) >= t && liveKey(k)).length;
   const hasProgress = () => Object.keys(H.progress.o2c || {}).some(liveKey);
   const srsGet = (c, id) => H.progress.o2c[ckey(c, id)] || null;
@@ -470,7 +470,7 @@ const O2 = (() => {
     d.forEach(x => byCourse[x.c.id] = (byCourse[x.c.id] || 0) + 1);
     return { n: d.length, mins: minsFor(d.length, d.filter(x => isLapse(srsGet(x.c, x.id))).length), byCourse };
   }
-  /** cards due per day for the next `days` days; index 0 = today incl. everything overdue (contract used by the Today tab) */
+  /** cards due per day for the next `days` days; index 0 = today incl. everything overdue (app.html noteDay uses it) */
   function forecast(days = 7) {
     spreadLapses();
     const e = endOfDay(), t0 = startOfDay(), d0 = new Date(t0);

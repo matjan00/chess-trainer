@@ -1,11 +1,8 @@
-<!-- Train 2 tab (inlined into the Train view by build.py at the T2_HTML placeholder); filled by T2.init() in t2core.js -->
+<!-- Puzzles tab (inlined into the Puzzles view by build.py at the PZ_HTML placeholder); filled by PZ.init() in pz.js -->
 <div id="t2" class="t2">
   <div id="t2-home"></div>
-  <div id="t2-course" hidden></div>
-  <div id="t2-stats" hidden></div>
-  <div id="t2-themes" hidden></div>
   <div id="t2-player" class="play" hidden>
-    <div class="backrow t2-backrow"><button class="btn" data-act="back">← Back</button><span class="t2-kind draft" id="t2-draft" hidden>Draft</span></div>
+    <div class="backrow t2-backrow"><button class="btn" data-act="back">← Back</button></div>
     <div class="viewer t2-viewer">
       <div class="board-col">
         <div class="t2-head">
@@ -17,9 +14,7 @@
         <div class="controls actionbar" id="t2-actions"></div>
       </div>
       <div class="side">
-        <div class="t2-steps" id="t2-steps" hidden></div>
         <div class="card t2-fb" id="t2-fb" aria-live="polite"></div>
-        <div id="t2-panel"></div>
       </div>
     </div>
     <div class="t2-menu card" id="t2-menu" role="menu" hidden></div>

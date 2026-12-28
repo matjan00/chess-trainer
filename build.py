@@ -1,8 +1,7 @@
 """Assemble the publishable app in dist/ (Claude artifact) and docs/ (installed app on GitHub Pages).
 
 Usage:  python build.py [--skip-drills]
-(--skip-drills is accepted for old scripts and does nothing: the "Fix my mistakes" drills are now Train cards from
- train2/tools/build_mine2.py, data/mine2.json.)
+(--skip-drills is accepted for old scripts and does nothing.)
 """
 import argparse, hashlib, json, shutil
 from pathlib import Path
@@ -27,15 +26,15 @@ def inline_o2(html):
     return html
 
 
-T2_UI = ROOT / "train2" / "ui"
+PZ_UI = ROOT / "train2" / "ui"
 
 
-def inline_t2(html):
-    """The Train tab (train2/ui, train2/BLUEPRINT.md section 7) at three placeholders, like the Openings tab:
-    t2.css at /*T2_CSS*/, t2.html at <!--T2_HTML-->, t2core.js + t2play.js + t2stats.js at /*T2_JS*/ (inside the module script)."""
-    parts = {"/*T2_CSS*/": (T2_UI / "t2.css").read_text(encoding="utf-8"),
-             "<!--T2_HTML-->": (T2_UI / "t2.html").read_text(encoding="utf-8"),
-             "/*T2_JS*/": "\n".join((T2_UI / f).read_text(encoding="utf-8") for f in ("t2core.js", "t2play.js", "t2stats.js"))}
+def inline_pz(html):
+    """The Puzzles tab (train2/ui) at three placeholders, like the Openings tab:
+    pz.css at /*PZ_CSS*/, pz.html at <!--PZ_HTML-->, pz.js at /*PZ_JS*/ (inside the module script, after O2)."""
+    parts = {"/*PZ_CSS*/": (PZ_UI / "pz.css").read_text(encoding="utf-8"),
+             "<!--PZ_HTML-->": (PZ_UI / "pz.html").read_text(encoding="utf-8"),
+             "/*PZ_JS*/": (PZ_UI / "pz.js").read_text(encoding="utf-8")}
     for k, v in parts.items():
         assert html.count(k) == 1, f"app.html must contain {k} exactly once"
         assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
@@ -43,77 +42,27 @@ def inline_t2(html):
     return html
 
 
-S2_UI = ROOT / "stats2" / "ui"
+# data files the page fetches as they are (analysis.json and mine2.json are slimmed below); a missing optional file is
+# skipped (the page hides that part). puzzles2.json: the verified puzzle pool (train2/tools/build_puzzles2.py).
+SHIPPED = ["courses2.json", "explorer.json", "puzzles2.json"]
+# files of parts the app no longer has: removed from dist/ and docs/ so the installed app does not keep serving them
+DROPPED = ["drills.json", "puzzles.json", "punish.json", "check.json", "convert.json", "technique.json", "endgames.json", "essentials.json",
+           "train2.json", "tube.json", "vendor/stockfish.js"]
 
 
-def inline_s2(html):
-    """The Stats tab (stats2/ui) at three placeholders, like Openings and Train:
-    s2.css at /*S2_CSS*/, s2.html at <!--S2_HTML-->, s2core.js at /*S2_JS*/ (inside the module script)."""
-    parts = {"/*S2_CSS*/": (S2_UI / "s2.css").read_text(encoding="utf-8"),
-             "<!--S2_HTML-->": (S2_UI / "s2.html").read_text(encoding="utf-8"),
-             "/*S2_JS*/": (S2_UI / "s2core.js").read_text(encoding="utf-8")}
-    for k, v in parts.items():
-        assert html.count(k) == 1, f"app.html must contain {k} exactly once"
-        assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
-        html = html.replace(k, v)
-    return html
+def slim_games(games):
+    """What the Openings tab reads of your analysed games ("Your games", statistics): the moves, what each one lost and the better move."""
+    game, ply = ("url", "color", "result", "end", "opp", "oppRating", "myRating", "rated"), ("san", "loss", "best")
+    return [{**{k: g[k] for k in game if k in g}, "plies": [{k: p[k] for k in ply if k in p} for p in g["plies"]]} for g in games]
 
 
-G2_UI = ROOT / "games2" / "ui"
-
-
-def inline_g2(html):
-    """The Games tab (games2/ui) at three placeholders, like Openings and Train:
-    g2.css at /*G2_CSS*/, g2.html at <!--G2_HTML-->, g2core.js at /*G2_JS*/ (inside the module script)."""
-    parts = {"/*G2_CSS*/": (G2_UI / "g2.css").read_text(encoding="utf-8"),
-             "<!--G2_HTML-->": (G2_UI / "g2.html").read_text(encoding="utf-8"),
-             "/*G2_JS*/": (G2_UI / "g2core.js").read_text(encoding="utf-8")}
-    for k, v in parts.items():
-        assert html.count(k) == 1, f"app.html must contain {k} exactly once"
-        assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
-        html = html.replace(k, v)
-    return html
-
-
-W2_UI = ROOT / "watch2" / "ui"
-
-
-def inline_w2(html):
-    """The Watch tab (watch2/ui) at three placeholders, like Openings and Train:
-    w2.css at /*W2_CSS*/, w2.html at <!--W2_HTML-->, w2core.js at /*W2_JS*/ (inside the module script)."""
-    parts = {"/*W2_CSS*/": (W2_UI / "w2.css").read_text(encoding="utf-8"),
-             "<!--W2_HTML-->": (W2_UI / "w2.html").read_text(encoding="utf-8"),
-             "/*W2_JS*/": (W2_UI / "w2core.js").read_text(encoding="utf-8")}
-    for k, v in parts.items():
-        assert html.count(k) == 1, f"app.html must contain {k} exactly once"
-        assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
-        html = html.replace(k, v)
-    return html
-
-
-P2_UI = ROOT / "path2" / "ui"
-
-
-def inline_p2(html):
-    """The Path tab (path2/ui) at three placeholders, like Openings and Train:
-    p2.css at /*P2_CSS*/, p2.html at <!--P2_HTML-->, p2.js at /*P2_JS*/ (inside the module script)."""
-    parts = {"/*P2_CSS*/": (P2_UI / "p2.css").read_text(encoding="utf-8"),
-             "<!--P2_HTML-->": (P2_UI / "p2.html").read_text(encoding="utf-8"),
-             "/*P2_JS*/": (P2_UI / "p2.js").read_text(encoding="utf-8")}
-    for k, v in parts.items():
-        assert html.count(k) == 1, f"app.html must contain {k} exactly once"
-        assert "</script" not in v.lower(), f"{k}: the inlined file must not contain </script>"
-        html = html.replace(k, v)
-    return html
-
-
-# data files the page fetches (besides analysis.json, which is slimmed below); a missing optional file is skipped
-# (the page hides that part). train2.json: Train courses (train2/tools/compile_train2.py); puzzles2.json: verified
-# puzzle pool (build_puzzles2.py); mine2.json: cards from your own games (build_mine2.py, nightly).
-SHIPPED = ["courses2.json", "explorer.json", "tube.json", "train2.json", "puzzles2.json", "mine2.json"]
-# files of the old Train pages (Tactics, Middlegame, Endgames, Fix my mistakes) that are no longer shipped: removed from
-# dist/ and docs/ so the installed app does not keep serving them (the copies in data/ are left alone)
-DROPPED = ["drills.json", "puzzles.json", "punish.json", "check.json", "convert.json", "technique.json", "endgames.json", "essentials.json"]
+def slim_mine(mine):
+    """The positions from your own games that the Puzzles tab asks (data/mine2.json, train2/tools/build_mine2.py)."""
+    keys = ("id", "type", "fen", "side", "last", "sol", "ok", "played", "refute", "why", "url", "opp", "end", "missed")
+    cards = [{k: c[k] for k in keys if c.get(k) not in (None, "", [])} for c in mine.get("cards", []) if c.get("type") in ("fix", "pun", "tq")]
+    st = mine.get("stats") or {}   # tags: which themes your mistakes are about (more new puzzles from those); clock: how fast you play them
+    tags = {t: {k: v.get(k) for k in ("group", "last30", "prev30")} for t, v in (st.get("tags") or {}).items()}
+    return {"v": mine.get("v"), "cards": cards, "stats": {"tags": tags, "clock": st.get("clock")}}
 
 
 def main():
@@ -126,20 +75,16 @@ def main():
     css = "\n".join((ROOT / "vendor" / f).read_text(encoding="utf-8") for f in ("chessground.base.css", "chessground.brown.css", "chessground.blue.css", "chessground.maestro.css"))
     html = (ROOT / "app.html").read_text(encoding="utf-8").replace("/*CG_CSS*/", css)
     html = inline_o2(html)
-    html = inline_t2(html)
-    html = inline_s2(html)
-    html = inline_g2(html)
-    html = inline_w2(html)
-    html = inline_p2(html)
-    notes = ROOT / "notes.html"
-    if notes.exists():
-        html = html.replace("<!--NOTES-->", notes.read_text(encoding="utf-8"))
+    html = inline_pz(html)
     (DIST / "index.html").write_text(html, encoding="utf-8")
     # local preview copy with the skeleton the artifact host would add
     (DIST / "preview.html").write_text('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>' + html + "</body></html>", encoding="utf-8")
-    # the page doesn't need the per-move FEN strings (the Train cards carry their own)
-    slim = [{**g, "plies": [{k: v for k, v in p.items() if k != "fen"} for p in g["plies"]]} for g in games]
-    (DIST / "analysis.json").write_text(json.dumps(slim, separators=(",", ":")), encoding="utf-8")
+    # only what the page reads goes to the phone
+    (DIST / "analysis.json").write_text(json.dumps(slim_games(games), separators=(",", ":")), encoding="utf-8")
+    if (DATA / "mine2.json").exists():
+        (DIST / "mine2.json").write_text(json.dumps(slim_mine(json.loads((DATA / "mine2.json").read_text(encoding="utf-8"))), ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    else:
+        (DIST / "mine2.json").unlink(missing_ok=True); print("note: data/mine2.json is missing; that part of the page stays hidden")
     for f in SHIPPED:
         if (DATA / f).exists(): shutil.copy(DATA / f, DIST / f)
         else: print(f"note: data/{f} is missing; that part of the page stays hidden")
@@ -156,8 +101,8 @@ def main():
 # through the Supabase table chess_progress instead of Claude's database.
 APP = ROOT / "docs"
 SUPABASE = {"url": "https://txhcnqwrdazgaxjwabln.supabase.co", "key": "sb_publishable_kNZA54ZHzYbJpL7yfqsA3w_vKejTXp3"}
-DATA_FILES = ["analysis.json", "courses2.json", "explorer.json", "tube.json", "train2.json", "puzzles2.json", "mine2.json"]
-VENDOR = ["chess.min.js", "chessground.min.js", "supabase.js", "stockfish.wasm.js", "stockfish.wasm", "stockfish.js"]
+DATA_FILES = ["analysis.json", "courses2.json", "explorer.json", "puzzles2.json", "mine2.json"]
+VENDOR = ["chess.min.js", "chessground.min.js", "supabase.js", "stockfish.wasm.js", "stockfish.wasm"]
 # fonts travel with the app (no Google Fonts request, so nothing waits for the internet on a plane)
 FONTS = sorted(f.name for f in (ROOT / "vendor" / "pwa" / "fonts").iterdir())
 
@@ -166,7 +111,7 @@ MANIFEST = {
     "id": "/chess-trainer/app", "name": "Chess Trainer", "short_name": "Chess",
     "start_url": "./?source=app", "scope": "./", "display": "standalone", "display_override": ["standalone"],
     "orientation": "any", "background_color": "#e9eeec", "theme_color": "#16201d",
-    "description": "Personal chess trainer: openings, tactics, endgames and winning technique from your own games.",
+    "description": "Personal chess trainer: your openings, and puzzles with positions from your own games.",
     "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
               {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
               {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable"},
@@ -287,7 +232,7 @@ def build_app(html):
         (DATA / "explorer.json").write_text('{"stats":{},"courses":{}}', encoding="utf-8"); shutil.copy(DATA / "explorer.json", DIST / "explorer.json")
     for f in DROPPED:
         (APP / f).unlink(missing_ok=True)
-    for f in [x for x in DATA_FILES if not (DIST / x).exists()]:   # optional Train data not built yet: the app hides that part
+    for f in [x for x in DATA_FILES if not (DIST / x).exists()]:   # optional data not built yet: the app hides that part
         DATA_FILES.remove(f)
     for f in DATA_FILES:
         shutil.copy(DIST / f, APP / f)

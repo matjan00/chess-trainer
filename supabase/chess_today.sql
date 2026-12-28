@@ -1,4 +1,4 @@
--- Chess Trainer: lets the phone-reminder job see ONLY how many of today's 4 tasks are done (nothing else).
+-- Chess Trainer: lets the phone-reminder job see ONLY how much of today's training is done: n (4 = all done) and the names of what is left (nothing else).
 -- Run once in Supabase → SQL Editor → New query → paste → Run. It only reads the chess table; fitness tables are untouched.
 
 create or replace function public.chess_today(day text)

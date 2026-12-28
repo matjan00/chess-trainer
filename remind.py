@@ -1,6 +1,6 @@
 """Phone reminder for Today's training (GitHub job "Daily reminder").
-At 9:00, 18:00 and 21:00 Warsaw time: if the 4 tasks on the Today screen aren't all done, send a push through ntfy.
-The app saves today's count in your progress (kind "day"); the database function chess_today() returns only that
+At 9:00, 18:00 and 21:00 Warsaw time: if today's opening reviews and puzzles aren't both done, send a push through ntfy.
+The app saves n (0, 2 or 4; 4 = both done) and what is left in your progress (kind "day"); the database function chess_today() returns only that
 count for a date. Needs the repository secret NTFY_TOPIC (your ntfy topic; works like a password).
 Usage: python remind.py <slot hour> <UTC offset the slot is for> | python remind.py test
 """
@@ -34,7 +34,7 @@ def main():
     if sys.argv[1:] == ["test"]:
         now = datetime.now(WARSAW)
         s = today_status(now.strftime("%Y-%m-%d"))
-        push("Chess trainer: test", f"Reminders work. Today so far: {s.get('n', 0)}/4 done.")
+        push("Chess trainer: test", f"Reminders work. Left today: {', '.join(s.get('left') or []) or 'nothing'}.")
         print("test sent", s); return
     hour, offset = int(sys.argv[1]), int(sys.argv[2])
     now = datetime.now(WARSAW)
@@ -49,9 +49,9 @@ def main():
     n, left = s.get("n", 0), s.get("left") or []
     if n >= 4:
         print("all done today, no reminder"); return
-    rest = ", ".join(left) if left else "all 4 tasks"
+    rest = ", ".join(left) if left else "opening reviews and puzzles"
     title = {9: "Today's chess training", 18: "Chess: still to do today", 21: "Last call for today's chess"}[hour]
-    push(title, f"{n}/4 done. Left: {rest}.")
+    push(title, f"Left: {rest}.")
     print("sent:", n, rest)
 
 

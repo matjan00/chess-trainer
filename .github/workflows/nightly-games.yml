@@ -1,4 +1,4 @@
-# Every night: pull new rapid games from chess.com, analyse them with Stockfish, rebuild the Train cards from them
+# Every night: pull new rapid games from chess.com, analyse them with Stockfish, rebuild the puzzles from them
 # (train2/tools/build_mine2.py, at most 20 minutes) and
 # publish the app. If there are no new games nothing changes and nothing is published.
 # Runs on GitHub's computers (free for public repositories); no laptop needed. Can also be started by hand
@@ -47,7 +47,7 @@ jobs:
         run: |
           git config user.name "chess-trainer-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          # data + app, and the Train build's caches/reports (evaluations, tablebase answers), so the next night carries on
+          # data + app, and the puzzle build's cache/report (evaluations), so the next night carries on
           git add -A data docs train2/cache train2/reports
           git status --short                                  # anything still listed here was changed but not saved
           if git diff --cached --quiet; then

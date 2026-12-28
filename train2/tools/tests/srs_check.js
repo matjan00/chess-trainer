@@ -1,4 +1,4 @@
-// SRS checks for t2core.js in a fake browser (node train2/tools/tests/srs_check.js). No server, no DOM: only the scheduling logic.
+// SRS checks for pz.js in a fake browser (node train2/tools/tests/srs_check.js). No server, no DOM: only the scheduling logic.
 const fs = require('fs'), path = require('path');
 const UI = path.join(__dirname, '../../ui/');
 const Chess = new Function(fs.readFileSync(path.join(__dirname, '../../../vendor/pwa/chess.min.js'), 'utf8') + ';return Chess;')();
@@ -14,65 +14,61 @@ Object.assign(globalThis, {
   Chess, window: { scrollTo() {}, scrollY: 0, open() {} }, document: { addEventListener() {} }, location: { search: '' },
   localStorage: { getItem: k => ls[k] ?? null, setItem: (k, v) => { ls[k] = String(v); } }, matchMedia: () => ({ matches: false }),
 });
-const T2 = new Function(fs.readFileSync(UI + 't2core.js', 'utf8') + ';return T2;')();
+const PZ = new Function(fs.readFileSync(UI + 'pz.js', 'utf8') + ';return PZ;')();
 
 const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 const data = {
-  train: { courses: [{ id: 'endgames', title: 'Endgames', chapters: [{ id: 'ch', title: 'Ch', lessons: ['l1'] }],
-    lessons: { l1: { id: 'l1', title: 'L1', steps: [{ t: 'card', id: 'k1' }, { t: 'card', id: 'k2' }] } },
-    cards: { k1: { fen: START, sol: ['e2e4'] }, k2: { fen: START, sol: ['d2d4'] } } }] },
   puzzles: { groups: [{ id: 'fork', name: 'Forks' }], rows: [['p1', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1', 'e7e5 g1f3 b8c6', 1400, [0], 'why', ''], ['p2', 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR b KQkq - 0 1', 'd7d5 d2d4 g8f6', 1400, [0], 'why', '']] },
   mine: { cards: [{ id: 'fix/g1-5', type: 'fix', fen: 'rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1', sol: ['e7e5'] },
                   { id: 'fix/g2-9', type: 'fix', fen: 'rnbqkbnr/pppppppp/8/8/3P4/8/PPP1PPPP/RNBQKBNR b KQkq - 0 1', sol: ['d7d5'] }] },
 };
 const progress = {};
 const record = (kind, id, v) => { (progress[kind] ||= {})[id] = { ...v, t: Date.now() }; };
-T2.init({ root, data, hooks: { Chessground: () => ({ set() {}, destroy() {} }), record, progress } });
+PZ.init({ root, data, hooks: { Chessground: () => ({ set() {}, destroy() {} }), record, progress } });
 
 let fail = 0, pass = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL', m); } };
 const eq = (a, b, m) => ok(JSON.stringify(a) === JSON.stringify(b), `${m}: got ${JSON.stringify(a)} want ${JSON.stringify(b)}`);
-const now = () => T2.now();
-const reset = () => { for (const k of Object.keys(progress)) delete progress[k]; progress.t2c = {}; progress.t2d = {}; T2.refresh(); };
+const now = () => PZ.now();
+const reset = () => { for (const k of Object.keys(progress)) delete progress[k]; progress.t2c = {}; progress.t2d = {}; PZ.refresh(); };
 const put = (id, s) => { progress.t2c[id] = { n: 3, w: 0, s: 2, ...s }; };
 const near = (a, b) => Math.abs(a - b) < 5000;
 const dayOff = (t, d) => Math.round((t - now()) / DAY) === d || Math.abs((t - now()) / DAY - d) < 0.01;
 
 // ---- intervalText
-eq([1, 3, 7, 14, 30, 90, 180, 5, 29].map(T2.intervalText), ['1 day', '3 days', '1 week', '2 weeks', '1 month', '3 months', '6 months', '5 days', '29 days'], 'intervalText');
-eq(T2.srs.BACKLOG, 40, 'BACKLOG');
+eq([1, 3, 7, 14, 30, 90, 180, 5, 29].map(PZ.intervalText), ['1 day', '3 days', '1 week', '2 weeks', '1 month', '3 months', '6 months', '5 days', '29 days'], 'intervalText');
 
 // ---- softer lapse
-reset(); put('ls/endgames.k1', { lv: 6, due: now() - DAY });
-eq(T2.srs.answer('ls/endgames.k1', 'wrong'), 'reset', 'wrong returns reset');
-let c = progress.t2c['ls/endgames.k1'];
+reset(); put('mine/fix/g1-5', { lv: 6, due: now() - DAY });
+eq(PZ.srs.answer('mine/fix/g1-5', 'wrong'), 'reset', 'wrong returns reset');
+let c = progress.t2c['mine/fix/g1-5'];
 eq([c.lv, c.w, c.s], [4, 1, 0], 'lv 6 wrong -> 4, w+1, s 0');
 ok(near(c.due, now() + DAY), 'due tomorrow after lapse');
-ok(/^✗ Back tomorrow · box 4$/.test(T2.srs.note(T2.srs.last())), 'wrong note: ' + T2.srs.note(T2.srs.last()));
-put('ls/endgames.k1', { lv: 2, due: now() - DAY }); T2.srs.answer('ls/endgames.k1', 'wrong'); eq(progress.t2c['ls/endgames.k1'].lv, 1, 'lv 2 wrong -> 1 (never below 1)');
-put('ls/endgames.k1', { lv: 1, due: now() - DAY }); T2.srs.answer('ls/endgames.k1', 'wrong'); eq(progress.t2c['ls/endgames.k1'].lv, 1, 'lv 1 wrong -> 1');
-reset(); eq(T2.srs.answer('pz/p1', 'wrong'), 'new-card', 'fresh wrong'); eq(progress.t2c['pz/p1'].lv, 1, 'fresh card wrong stays box 1');
+ok(/^✗ Back tomorrow · box 4$/.test(PZ.srs.note(PZ.srs.last())), 'wrong note: ' + PZ.srs.note(PZ.srs.last()));
+put('mine/fix/g1-5', { lv: 2, due: now() - DAY }); PZ.srs.answer('mine/fix/g1-5', 'wrong'); eq(progress.t2c['mine/fix/g1-5'].lv, 1, 'lv 2 wrong -> 1 (never below 1)');
+put('mine/fix/g1-5', { lv: 1, due: now() - DAY }); PZ.srs.answer('mine/fix/g1-5', 'wrong'); eq(progress.t2c['mine/fix/g1-5'].lv, 1, 'lv 1 wrong -> 1');
+reset(); eq(PZ.srs.answer('pz/p1', 'wrong'), 'new-card', 'fresh wrong'); eq(progress.t2c['pz/p1'].lv, 1, 'fresh card wrong stays box 1');
 
 // ---- clean new puzzle is never scheduled; notes
-reset(); eq(T2.srs.answer('pz/p2', 'ok'), 'seen', 'clean first solve is seen'); ok(!progress.t2c['pz/p2'], 'not scheduled'); eq(T2.srs.note(T2.srs.last()), '', 'no note for seen');
+reset(); eq(PZ.srs.answer('pz/p2', 'ok'), 'seen', 'clean first solve is seen'); ok(!progress.t2c['pz/p2'], 'not scheduled'); eq(PZ.srs.note(PZ.srs.last()), '', 'no note for seen');
 
 // ---- retire still works
-reset(); put('pz/p1', { lv: 4, due: now() - 1 }); eq(T2.srs.answer('pz/p1', 'ok'), 'retired', 'pz retires at box 4'); eq(progress.t2c['pz/p1'].lv, 9, 'retired lv');
-eq(T2.srs.note(T2.srs.last()), "✓ Learned for good, it won't come back", 'retired note');
-put('pz/p1', { lv: 3, due: now() - 1 }); eq(T2.srs.answer('pz/p1', 'ok'), 'up', 'pz box 3 climbs'); eq(progress.t2c['pz/p1'].lv, 4, 'to 4');
-put('mine/fix/g1-5', { lv: 5, due: now() - 1 }); eq(T2.srs.answer('mine/fix/g1-5', 'ok'), 'retired', 'mine retires at box 5');
-put('ls/endgames.k1', { lv: 7, due: now() - 1 }); eq(T2.srs.answer('ls/endgames.k1', 'ok'), 'up', 'lesson card never retires'); eq(progress.t2c['ls/endgames.k1'].lv, 7, 'stays at top box');
+reset(); put('pz/p1', { lv: 4, due: now() - 1 }); eq(PZ.srs.answer('pz/p1', 'ok'), 'retired', 'pz retires at box 4'); eq(progress.t2c['pz/p1'].lv, 9, 'retired lv');
+eq(PZ.srs.note(PZ.srs.last()), "✓ Learned for good, it won't come back", 'retired note');
+put('pz/p1', { lv: 3, due: now() - 1 }); eq(PZ.srs.answer('pz/p1', 'ok'), 'up', 'pz box 3 climbs'); eq(progress.t2c['pz/p1'].lv, 4, 'to 4');
+put('mine/fix/g1-5', { lv: 5, due: now() - 1 }); eq(PZ.srs.answer('mine/fix/g1-5', 'ok'), 'retired', 'mine retires at box 5');
+put('mine/fix/g1-5', { lv: 4, due: now() - 1 }); eq(PZ.srs.answer('mine/fix/g1-5', 'ok'), 'up', 'mine box 4 climbs'); eq(progress.t2c['mine/fix/g1-5'].lv, 5, 'to 5');
 
 // ---- notes for up / hint
-reset(); put('ls/endgames.k1', { lv: 2, due: now() - 1 }); T2.srs.answer('ls/endgames.k1', 'ok');
-let sc = T2.srs.last(); eq([sc.what, sc.lv, sc.days], ['up', 3, 7], 'up to box 3, nominal 7');
-ok(/^✓ Box 3 · back in 1 week \(\d+ \w{3}\)$/.test(T2.srs.note(sc)), 'up note: ' + T2.srs.note(sc));
-put('ls/endgames.k1', { lv: 3, due: now() - 1 }); eq(T2.srs.answer('ls/endgames.k1', 'hint'), 'stay', 'hint stays');
-ok(/^Box 3 · stays · back in 1 week \(/.test(T2.srs.note(T2.srs.last())), 'hint note: ' + T2.srs.note(T2.srs.last()));
+reset(); put('mine/fix/g1-5', { lv: 2, due: now() - 1 }); PZ.srs.answer('mine/fix/g1-5', 'ok');
+let sc = PZ.srs.last(); eq([sc.what, sc.lv, sc.days], ['up', 3, 7], 'up to box 3, nominal 7');
+ok(/^✓ Box 3 · back in 1 week \(\d+ \w{3}\)$/.test(PZ.srs.note(sc)), 'up note: ' + PZ.srs.note(sc));
+put('mine/fix/g1-5', { lv: 3, due: now() - 1 }); eq(PZ.srs.answer('mine/fix/g1-5', 'hint'), 'stay', 'hint stays');
+ok(/^Box 3 · stays · back in 1 week \(/.test(PZ.srs.note(PZ.srs.last())), 'hint note: ' + PZ.srs.note(PZ.srs.last()));
 
 // ---- spreading: window 6..8 for a 7-day interval, least loaded day wins, ties -> closest, then earlier
-const fill = (counts) => { reset(); let i = 0; for (const [d, n] of Object.entries(counts)) for (let k = 0; k < n; k++) put('ls/endgames.f' + (i++), { lv: 3, due: now() + d * DAY }); put('ls/endgames.k1', { lv: 2, due: now() - 1 }); T2.refresh(); };
-const chosen = () => { T2.srs.answer('ls/endgames.k1', 'ok'); return Math.round((progress.t2c['ls/endgames.k1'].due - now()) / DAY); };
+const fill = (counts) => { reset(); let i = 0; for (const [d, n] of Object.entries(counts)) for (let k = 0; k < n; k++) put('mine/fix/f' + (i++), { lv: 3, due: now() + d * DAY }); put('mine/fix/g1-5', { lv: 2, due: now() - 1 }); PZ.refresh(); };
+const chosen = () => { PZ.srs.answer('mine/fix/g1-5', 'ok'); return Math.round((progress.t2c['mine/fix/g1-5'].due - now()) / DAY); };
 fill({ 6: 2, 7: 3, 8: 1 }); eq(chosen(), 8, 'least loaded day (8)');
 fill({ 6: 1, 7: 3, 8: 2 }); eq(chosen(), 6, 'least loaded day (6)');
 fill({ 6: 0, 7: 5, 8: 0 }); eq(chosen(), 6, 'tie 6/8 -> earlier');
@@ -80,73 +76,75 @@ fill({}); eq(chosen(), 7, 'empty -> the target day');
 fill({ 7: 1 }); eq(chosen(), 6, 'only target loaded -> neighbour');
 fill({ 5: 0, 6: 4, 7: 4, 8: 4, 9: 0 }); eq(chosen(), 7, 'outside the window is ignored');
 // the map follows our own answers: three cards in a row do not all land on one day
-reset(); for (const k of ['k1', 'k2', 'x3', 'x4', 'x5', 'x6']) put('ls/endgames.' + k, { lv: 2, due: now() - 1 });
-const days = []; for (const k of ['k1', 'k2', 'x3', 'x4', 'x5', 'x6']) { T2.srs.answer('ls/endgames.' + k, 'ok'); days.push(Math.round((progress.t2c['ls/endgames.' + k].due - now()) / DAY)); }
+reset(); for (const k of ['k1', 'k2', 'x3', 'x4', 'x5', 'x6']) put('mine/fix/' + k, { lv: 2, due: now() - 1 });
+const days = []; for (const k of ['k1', 'k2', 'x3', 'x4', 'x5', 'x6']) { PZ.srs.answer('mine/fix/' + k, 'ok'); days.push(Math.round((progress.t2c['mine/fix/' + k].due - now()) / DAY)); }
 ok(days.every(d => d >= 6 && d <= 8), 'window respected ' + days);
 const cnt = d => days.filter(x => x === d).length; ok(Math.max(cnt(6), cnt(7), cnt(8)) === 2, 'six cards spread 2/2/2: ' + days);
-// 180 days: window 162..198
-reset(); put('ls/endgames.k1', { lv: 6, due: now() - 1 }); T2.srs.answer('ls/endgames.k1', 'ok'); const d180 = Math.round((progress.t2c['ls/endgames.k1'].due - now()) / DAY); ok(d180 === 180, 'empty load keeps 180: ' + d180);
+// 30 days: window 27..33
+reset(); put('mine/fix/g1-5', { lv: 4, due: now() - 1 }); PZ.srs.answer('mine/fix/g1-5', 'ok'); const d30 = Math.round((progress.t2c['mine/fix/g1-5'].due - now()) / DAY); ok(d30 === 30, 'empty load keeps 30: ' + d30);
 // short intervals are never moved
-reset(); put('ls/endgames.k1', { lv: 1, due: now() - 1 }); T2.srs.answer('ls/endgames.k1', 'ok'); ok(near(progress.t2c['ls/endgames.k1'].due, now() + 3 * DAY), '3 days stays exactly 3');
+reset(); put('mine/fix/g1-5', { lv: 1, due: now() - 1 }); PZ.srs.answer('mine/fix/g1-5', 'ok'); ok(near(progress.t2c['mine/fix/g1-5'].due, now() + 3 * DAY), '3 days stays exactly 3');
 
-// ---- forecast + legacy
+// ---- due cards + legacy
 reset();
 progress.t2d['2026-11-01'] = { rev: 1 };                      // anchor = 1 Nov
 progress.solved = { 'g1-5': { t: 1 }, 'g2-9': { t: 1 } };       // old fixed-mistake records -> legacy cards (due 1 Nov + hash%14 days)
 put('pz/p1', { lv: 2, due: now() - 3 * DAY });                 // overdue
 put('pz/p2', { lv: 2, due: now() + 2 * DAY });
-put('ls/endgames.k1', { lv: 2, due: now() + 2 * DAY + 1000 });
-put('ls/endgames.k2', { lv: 9, due: 0 });                      // retired: never counted
+put('mine/tq/g3-7', { lv: 9, due: 0 });                       // retired: never counted
 put('pz/nope', { lv: 2, due: now() });                         // no such puzzle: cannot be served, not counted
-put('ls/nocourse.k1', { lv: 2, due: now() });
-T2.refresh();
-const f = T2.forecast(7);
-eq(f.length, 7, 'forecast length'); eq(T2.forecast().length, 7, 'default 7'); eq(T2.forecast(3).length, 3, 'forecast(3)');
-eq([f[0].day, f[1].day, f[6].day], ['2026-11-18', '2026-11-19', '2026-11-24'], 'forecast day keys');
-eq(f[0].t, new Date(2026, 10, 18).getTime(), 'forecast t is start of day');
-eq(Object.keys(f[0]).sort(), ['day', 'items', 'mins', 'n', 't'], 'entry shape');
-const legacy = T2.mine().cards.map(m => 'mine/' + m.id).map(id => T2.srs.get(id)).filter(x => x?.legacy);
+put('ls/endgames.k1', { lv: 2, due: now() - DAY });            // cards of the removed lessons and threat cards: stored, never asked
+put('mine/thr/g4-9', { lv: 2, due: now() - DAY });
+const gone = JSON.stringify([progress.t2c['ls/endgames.k1'], progress.t2c['mine/thr/g4-9']]);
+PZ.refresh();
+const legacy = ['mine/fix/g1-5', 'mine/fix/g2-9'].map(id => PZ.srs.get(id)).filter(x => x?.legacy);
 eq(legacy.length, 2, 'two legacy cards');
-const due0 = T2.srs.dueCards();
-eq(f[0].n, due0.length, 'day 0 count equals dueCards');
-const total = f.reduce((a, e) => a + e.n, 0);
-// all live cards fall inside the 7 days (legacy dates are within 14 days of 1 Nov = before 15 Nov: overdue today)
-eq(total, 5, 'total = overdue pz + 2 legacy + 2 in two days');
-eq(f[0].items.map(i => [i.label, i.n]), [['Your mistakes', 2], ['Missed puzzles', 1]], 'day 0 items (n desc)');
-eq(f[2].items.map(i => i.label).sort(), ['Endgames', 'Missed puzzles'], 'course title label');
-eq(f[0].mins, Math.max(1, Math.round(3 * 25 / 60)), 'mins'); eq(f[1].n, 0, 'empty day n'); eq(f[1].mins, 0, 'empty day mins 0'); eq(f[1].items, [], 'empty day items');
-// legacy cards still due (the real dueCards path)
-ok(due0.some(x => x.id.startsWith('mine/')), 'legacy cards are due');
-// big day: capped minutes
-reset(); for (let i = 0; i < 30; i++) put('pz/p' + (i % 2 ? 1 : 2) + '', { lv: 2, due: now() - 1 }); // same ids overwrite: 2 cards only
-eq(T2.forecast(1)[0].n, 2, 'dedupe by id');
-// lesson info: weakest box + next date
-reset(); put('ls/endgames.k1', { lv: 3, due: now() + 5 * DAY }); put('ls/endgames.k2', { lv: 5, due: now() + 2 * DAY });
-progress.t2l = { 'endgames/l1': { st: 2 } };
-const li = T2.srs.lessonInfo(T2.courses()[0], T2.courses()[0].lessons.l1);
-eq([li.low, Math.abs(li.next - (now() + 2 * DAY)) < 5000], [3, true], 'lesson lowest box and next review');
-// nextReview
-const nr = T2.nextReview(); eq([nr.n, nr.t], [1, new Date(2026, 10, 20).getTime()], 'nextReview (day 20 has 1 card)');
-reset(); eq(T2.nextReview(), null, 'nextReview none');
+eq(PZ.srs.dueCards().map(x => x.id).sort(), ['mine/fix/g1-5', 'mine/fix/g2-9', 'pz/p1'], 'due: the overdue puzzle and both legacy cards, no lesson or threat card');
+eq(JSON.stringify([progress.t2c['ls/endgames.k1'], progress.t2c['mine/thr/g4-9']]), gone, 'their stored state is untouched');
+eq(PZ.test.itemFor('ls/endgames.k1'), null, 'a lesson card is no item'); eq(PZ.test.itemFor('mine/thr/g4-9'), null, 'a threat card is no item');
+const nr = PZ.nextReview(); eq([nr.n, nr.t], [1, new Date(2026, 10, 20).getTime()], 'nextReview (day 20 has 1 card)');
+reset(); delete progress.solved; eq(PZ.nextReview(), null, 'nextReview none');
 
-// ---- UI strings: course lesson list, backlog notice
-reset(); put('ls/endgames.k1', { lv: 3, due: now() + 5 * DAY }); put('ls/endgames.k2', { lv: 5, due: now() + 2 * DAY }); progress.t2l = { 'endgames/l1': { st: 2 } };
-T2.show('course', 'endgames');
-const lh = seen.html;
-ok(/Back (Fri|Sat|Sun|Mon|Tue|Wed|Thu) \d+ \w{3}/.test(lh), 'lesson list shows next date'); ok((lh.match(/<i class="on">/g) || []).length === 3 && lh.includes('Lowest box 3 of 7'), 'lesson list shows 3 of 7 dots');
-put('ls/endgames.k1', { lv: 3, due: now() - 1 }); T2.refresh(); T2.show('course', 'endgames'); ok(seen.html.includes('Due today'), 'lesson list: Due today');
-put('ls/endgames.k1', { lv: 3, due: now() + DAY - 1000 }); put('ls/endgames.k2', { lv: 3, due: now() + DAY - 1000 }); T2.show('course', 'endgames'); ok(seen.html.includes('Back tomorrow'), 'lesson list: Back tomorrow');
-// backlog guard: 41 due cards and a lesson not started -> notice, no lesson
-reset(); delete progress.t2l; for (let i = 0; i < 41; i++) put('ls/endgames.b' + i, { lv: 2, due: now() - 1 });
-progress.t2c = {}; data.train.courses[0].cards = {}; // (cards of the course itself are not needed: use many puzzle-like legacy ids instead)
-data.train.courses[0].cards = {}; for (let i = 0; i < 41; i++) data.train.courses[0].cards['b' + i] = { fen: START, sol: ['e2e4'] };
-T2.courses()[0].cards = data.train.courses[0].cards; T2.courses()[0].lessonOf.clear(); for (let i = 0; i < 41; i++) { put('ls/endgames.b' + i, { lv: 2, due: now() - 1 }); T2.courses()[0].lessonOf.set('b' + i, T2.courses()[0].lessons.l1); }
-T2.refresh(); eq(T2.srs.dueCards().length, 10, '41 overdue -> only 10 due today (daily cap), the rest spread');
-eq(Object.values(progress.t2c).filter(s => s.due > now() + 3600000).length, 31, '31 moved to later days');
-seen.inserted = null; T2.test.gate(T2.courses()[0], T2.courses()[0].lessons.l1, true);
-ok(!seen.inserted, 'with the daily cap there is no backlog notice');
-progress.t2l = { 'endgames/l1': { st: 1 } }; seen.inserted = null; T2.test.gate(T2.courses()[0], T2.courses()[0].lessons.l1, true);
-ok(!seen.inserted, 'a started lesson is not blocked (it starts instead)');
+// ---- daily cap: only the most overdue reviews stay today, the rest move to later days; the lesson cards do not count and do not move
+const big = { puzzles: { groups: [{ id: 'fork', name: 'Forks' }, { id: 'pin', name: 'Pins' }], rows: Array.from({ length: 400 }, (_, i) => ['q' + i, data.puzzles.rows[0][1], 'e7e5 g1f3 b8c6', 1000 + i * 2, [i % 2], 'why', '']) },
+  mine: { cards: Array.from({ length: 30 }, (_, i) => ({ id: `${i % 3 ? 'fix' : 'pun'}/h${i}-5`, type: i % 3 ? 'fix' : 'pun', missed: i !== 0, end: 1000000 + i * DAY / 1000, opp: 'opp' + i, url: 'https://www.chess.com/game/live/' + i, fen: data.mine.cards[0].fen, sol: ['e7e5'] }))
+    .concat([{ id: 'thr/h1-7', type: 'thr', fen: data.mine.cards[0].fen, sol: ['e7e5'] }]) } };
+for (const k of Object.keys(progress)) delete progress[k];
+delete root.dataset.t2; PZ.init({ root, data: big, hooks: { Chessground: () => ({ set() {}, destroy() {} }), record, progress } });
+for (const [len, cap] of [[10, 6], [20, 10]]) {
+  reset(); progress.pzs = {}; PZ.test.setLen(len);
+  for (let i = 0; i < 41; i++) put('pz/q' + i, { lv: 2, due: now() - (i + 1) * 60000 });
+  for (let i = 0; i < 20; i++) put('ls/endgames.b' + i, { lv: 2, due: now() - 1 });
+  PZ.refresh();
+  eq(PZ.srs.dueCards().length, cap, `length ${len}: 41 overdue -> ${cap} due today, the rest spread`);
+  eq(Object.entries(progress.t2c).filter(([id, s]) => id.startsWith('pz/') && s.due > now() + 3600000).length, 41 - cap, `length ${len}: the others moved to later days`);
+  ok(Object.entries(progress.t2c).filter(([id]) => id.startsWith('ls/')).every(([, s]) => s.due === progress.t2c['ls/endgames.b0'].due || s.due <= now()), 'lesson cards did not move');
+  const m = PZ.test.mixCounts(len); eq([m.due.length, m.fresh.length, m.puz], [cap, Math.round(len * .3), len - cap - Math.round(len * .3)], `length ${len}: the mix`);
+}
+
+// ---- the mixed session
+reset(); progress.pzs = {}; PZ.refresh();
+eq(PZ.dayState(), { len: 10, answered: 0, left: 10, done: false }, 'default: 10 puzzles a day');
+const waiting = PZ.test.newMineCards();
+eq(waiting.length, 30, 'threat cards do not wait'); eq(waiting[0], 'mine/fix/h29-5', 'newest game first'); eq(waiting[29], 'mine/pun/h0-5', 'blunders you did punish come last');
+for (let round = 0; round < 50; round++) {
+  const items = PZ.test.mixItems(10), own = items.map((x, i) => x.own ? i : -1).filter(i => i >= 0);
+  if (items.length !== 10 || own.length !== 3 || own.some((x, i) => i && x - own[i - 1] < 2) || new Set(items.map(x => x.key)).size !== 10) { ok(false, 'mix: ' + items.map(x => x.key)); break; }
+  if (!items.every(x => x.own ? x.how === 'review' && /^Your game vs opp\d+, \d+ \w+$/.test(x.chip) && x.url : x.how === 'newpz')) { ok(false, 'labels: ' + JSON.stringify(items.map(x => x.chip))); break; }
+  if (round === 49) ok(true, 'mix');
+}
+// answering: own-game positions count as a review, new puzzles as new; the day is done at 10
+PZ.srs.answer('mine/fix/h29-5', 'wrong'); eq([progress.t2d['2026-11-18'].rev, progress.t2d['2026-11-18'].nm], [1, 1], 'own-game position counted');
+eq(PZ.dayState().left, 9, '9 left'); ok(near(progress.t2c['mine/fix/h29-5'].due, now() + DAY), 'a missed position comes back tomorrow');
+progress.t2d['2026-11-18'].new = 9; eq([PZ.dayState().done, PZ.dayState().left], [true, 0], 'done at 10');
+PZ.test.setLen(20); eq([PZ.dayState().done, PZ.dayState().left], [false, 10], 'longer day: 10 more');
+ls['ct.t2now'] = String(T0 + DAY); eq(PZ.dayState().answered, 0, 'next day starts at 0'); PZ.refresh();
+eq(PZ.srs.dueCards().map(x => x.id), ['mine/fix/h29-5'], 'next day: the missed position is due'); ok(PZ.test.mixItems(10).some(x => x.key === 'mine/fix/h29-5'), 'and in the session');
+// new puzzles never repeat while unseen ones are left
+const sim = PZ.test.simulate(600); eq([sim.unplanned, sim.sessionDup], [0, 0], 'no unplanned repeats');
+// without the pool the session is made of own-game positions; without any data nothing breaks
+delete root.dataset.t2; PZ.init({ root, data: { mine: big.mine }, hooks: { Chessground: () => ({ set() {}, destroy() {} }), record, progress } });
+ok(PZ.test.mixItems(10).length === 10 && PZ.test.mixItems(10).every(x => x.own), 'no pool: own-game positions only');
 
 console.log(`srs_check: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

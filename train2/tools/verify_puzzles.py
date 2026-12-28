@@ -8,7 +8,7 @@ is counted in the first cell that accepts it (cells are processed rarest first);
 
 Checks: PZ1 invalid / illegal / game over, PZ2 solution not best (more than 2 win-% below), PZ3 a second solution (gap < 12;
 the last move may have several mates = `alt`), PZ4 pay-off < 75 (defence < 40) or time-out, PZ5 undefended only capture at
-rating >= 1300, PZ6 duplicate id / start-position posKey (pool, lesson cards, own-game cards), PZ7 explanation fails the lint,
+rating >= 1300, PZ6 duplicate id / start-position posKey (pool, own-game cards), PZ7 explanation fails the lint,
 plus the one-puzzle-per-game rule (PZG).  Then a 2 % sample is re-searched at depth 22 / 20 s.
 
     verify_puzzles.py [--max-minutes 45] [--workers 5] [--no-sample] [--report-only]
@@ -49,9 +49,9 @@ def load_candidates():
 
 
 def external_keys():
-    """posKeys of lesson cards and own-game cards that exist already (PZ6)."""
+    """posKeys of the own-game cards that exist already (PZ6)."""
     keys = set()
-    for name in ("train2.json", "mine2.json"):
+    for name in ("mine2.json",):
         p = tc.DATA_DIR / name
         if not p.exists():
             continue
@@ -62,9 +62,7 @@ def external_keys():
 
         def walk(o):
             if isinstance(o, dict):
-                # lead decision (T8): a lesson card or example taken from the pool (src=lichess:<id>) keeps its puzzle in
-                # the pool (practice sets and L11 need it); the app never serves those ids in the stream (reservedSet).
-                if isinstance(o.get("fen"), str) and not str(o.get("src") or "").startswith("lichess:"):
+                if isinstance(o.get("fen"), str):
                     keys.add(tc.pos_key(o["fen"]))
                 for v in o.values():
                     walk(v)
